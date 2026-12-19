@@ -7,8 +7,8 @@ The kernel includes the public certificate without copying the private key into 
  else
  sig-key := $(CONFIG_MODULE_SIG_KEY)
  endif
-+ifdef RAYE_MODULE_SIGNING_KEY
-+sig-key := $(RAYE_MODULE_SIGNING_KEY)
++ifdef SLATE_MODULE_SIGNING_KEY
++sig-key := $(SLATE_MODULE_SIGNING_KEY)
 +endif
  quiet_cmd_sign = SIGN    $@
        cmd_sign = $(objtree)/scripts/sign-file $(CONFIG_MODULE_SIG_HASH) "$(sig-key)" $(objtree)/certs/signing_key.x509 $@ \

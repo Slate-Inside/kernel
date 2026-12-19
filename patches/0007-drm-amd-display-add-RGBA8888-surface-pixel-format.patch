@@ -19,7 +19,7 @@ Add SURFACE_PIXEL_FORMAT_GRPH_RGBA8888 and plumb it through:
 Closes: https://gitlab.freedesktop.org/drm/amd/-/work_items/5339
 Signed-off-by: Harry Wentland <harry.wentland@amd.com>
 
-Raye: a desktop that picks RGBA8888 for a plane (KWin does) gets every
+Slate: a desktop that picks RGBA8888 for a plane (KWin does) gets every
 atomic commit refused on an AMD card, and the screen stays black or
 blinks while it retries; the kernel log says "Unsupported screen format
 RA24". Patch 0008 makes the colours right on DCE (Polaris and older).

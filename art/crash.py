@@ -8,7 +8,7 @@
 #   art/crash.py --check            fails if any committed file is stale
 #
 # Needs python3-pil, Inter, and the theme repo next to this one for the
-# logo (../theme/assets/logo/raye-logo.png). RAYE_FONTS can point to a
+# logo (../theme/assets/logo/slate-logo.png). SLATE_FONTS can point to a
 # directory with InterVariable.ttf or the two static Inter faces.
 #
 # No antialiasing on a 1-bit screen, so the text is rendered with
@@ -23,17 +23,17 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 DEFAULT_LOGO = os.path.normpath(
-    os.path.join(REPO, "..", "theme", "assets", "logo", "raye-logo.png"))
-DEFAULT_OUT = os.path.join(REPO, "assets", "raye-crash.pbm")
+    os.path.join(REPO, "..", "theme", "assets", "logo", "slate-logo.png"))
+DEFAULT_OUT = os.path.join(REPO, "assets", "slate-crash.pbm")
 
 FONT_DIRS = [
     "/usr/share/fonts/opentype/inter",
     "/usr/share/fonts/truetype/inter",
 ]
 
-# the crash screen colours (config/raye.config), only for the preview
-BACKGROUND = (0x2a, 0x10, 0x52)
-FOREGROUND = (0xf3, 0xea, 0xff)
+# the crash screen colours (config/slate.config), only for the preview
+BACKGROUND = (0x1f, 0x20, 0x24)
+FOREGROUND = (0xed, 0xee, 0xef)
 
 WIDTH = 760          # fits 1024x768 with room on both sides
 LOGO_WIDTH = 120
@@ -48,27 +48,27 @@ STYLES = {
 
 MESSAGES = {
     "en": (
-        "Raye ran into a problem and needs to restart.",
+        "Slate ran into a problem and needs to restart.",
         "Your files are safe. It restarts by itself.",
     ),
     "fr": (
-        "Raye a rencontré un problème et doit redémarrer.",
+        "Slate a rencontré un problème et doit redémarrer.",
         "Vos fichiers sont en sécurité. L'ordinateur redémarre tout seul.",
     ),
     "es": (
-        "Raye tuvo un problema y necesita reiniciarse.",
+        "Slate tuvo un problema y necesita reiniciarse.",
         "Tus archivos están a salvo. Se reinicia solo.",
     ),
     "de": (
-        "Raye hat ein Problem festgestellt und muss neu starten.",
+        "Slate hat ein Problem festgestellt und muss neu starten.",
         "Deine Dateien sind sicher. Der PC startet von selbst neu.",
     ),
     "pt": (
-        "O Raye encontrou um problema e precisa reiniciar.",
+        "O Slate encontrou um problema e precisa reiniciar.",
         "Seus arquivos estão seguros. Ele reinicia sozinho.",
     ),
     "it": (
-        "Raye ha riscontrato un problema e deve riavviarsi.",
+        "Slate ha riscontrato un problema e deve riavviarsi.",
         "I tuoi file sono al sicuro. Si riavvia da solo.",
     ),
 }
@@ -77,8 +77,8 @@ MESSAGES = {
 def find_fonts(scale=1):
     """The two Inter faces, as {style: FreeTypeFont}."""
     dirs = list(FONT_DIRS)
-    if os.environ.get("RAYE_FONTS"):
-        dirs.insert(0, os.environ["RAYE_FONTS"])
+    if os.environ.get("SLATE_FONTS"):
+        dirs.insert(0, os.environ["SLATE_FONTS"])
     fonts = {}
     for style, (name, size) in STYLES.items():
         size = round(size * scale)
@@ -159,7 +159,7 @@ def to_pbm(img):
     img = img.convert("1")
     w, h = img.size
     px = img.load()
-    out = [f"P1\n# Raye crash screen, made by art/crash.py\n{w} {h}\n"]
+    out = [f"P1\n# Slate crash screen, made by art/crash.py\n{w} {h}\n"]
     line = []
     for y in range(h):
         for x in range(w):
@@ -191,7 +191,7 @@ def picture_paths(path, lang):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--logo", "--eye", default=DEFAULT_LOGO, help="the Raye logo PNG")
+    p.add_argument("--logo", "--eye", default=DEFAULT_LOGO, help="the Slate logo PNG")
     p.add_argument("--out", default=DEFAULT_OUT, help="the English large PBM path")
     p.add_argument("--preview", help="base path for the large colour previews")
     p.add_argument("--check", action="store_true",

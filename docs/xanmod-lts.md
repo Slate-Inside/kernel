@@ -27,7 +27,7 @@ whether they apply. What the owner asks for is, in substance, **already
 built**; what was missing is the machine that notices when XanMod's series
 moves. That is `xanmod_lts.py`.
 
-**And the nine conflicts cost Raye nothing.** Eight of them are patches
+**And the nine conflicts cost Slate nothing.** Eight of them are patches
 this repository already refuses, or that Ubuntu already carries by another
 route - measured below, one by one. Exactly **one** is a genuine open
 question, and it happens to be one of the two patches `docs/xanmod.md`
@@ -146,7 +146,7 @@ and the difference matters: **0002** needs **0001** first (it edits lines
 ## The nine conflicts, one by one
 
 The order is what matters here, not the count: **eight of the nine are
-patches Raye already refuses or already has.** A conflict is not forced and
+patches Slate already refuses or already has.** A conflict is not forced and
 no hunk is trimmed to fit - a kernel patch applied in part builds, boots,
 and behaves badly under load, and nothing anywhere reports it.
 
@@ -154,11 +154,11 @@ and behaves badly under load, and nothing anywhere reports it.
 |---|---|---|---|
 | 25 | `drivers: initialize ata before graphics` | both hunks FAILED. **Ubuntu already did it**: in the pristine tree `obj-$(CONFIG_ATA) += ata/` is line **80** and `obj-y += gpu/` is line **83**. Ubuntu moved the same line by another route, so the context the patch removes is gone | **unnecessary** - the change is already in effect |
 | 42 | `sysctl: add sysctl to disallow unprivileged CLONE_NEWUSER by default` | 2 of 3 hunks FAILED in `kernel/fork.c`. **Ubuntu already carries it**: `unprivileged_userns_clone` at `include/linux/user_namespace.h:208` and `kernel/fork.c:126, 1999, 3164` | **unnecessary, and forcing it would duplicate the definitions** |
-| 15 | `XANMOD: mm/vmscan: Reduce amount of swapping` | hunk FAILED at 199 at `--fuzz=0`; it **would** pass with fuzz tolerated, which is exactly why `build.sh` forbids fuzz | **refused on purpose**: Ubuntu's default is `vm_swappiness = 60`, XanMod wants 10, and Raye deliberately sets **150** (`90-raye.conf`) because it swaps to zram. Taking it would undo a measured choice, in the opposite direction |
+| 15 | `XANMOD: mm/vmscan: Reduce amount of swapping` | hunk FAILED at 199 at `--fuzz=0`; it **would** pass with fuzz tolerated, which is exactly why `build.sh` forbids fuzz | **refused on purpose**: Ubuntu's default is `vm_swappiness = 60`, XanMod wants 10, and Slate deliberately sets **150** (`90-slate.conf`) because it swaps to zram. Taking it would undo a measured choice, in the opposite direction |
 | 11 | `XANMOD: blk-wbt: Set wbt_default_latency_nsec() to 2msec` | hunk FAILED at 731 | already `experiments/blk-wbt-2ms.patch`, and flagged there as **the one that can cost a hard disk** - a 2 ms target meant for flash, met by holding writes back |
 | 41 | `PCI: Enable overrides for missing ACS capabilities` | 1 of 1 hunk FAILED in the kernel-parameters doc, 1 of 2 in `drivers/pci/quirks.c` | **refused** (`docs/xanmod.md`): it breaks IOMMU group isolation. Useful to pass a card to a VM, harmful as a default |
-| 46 | `tcp_bbr: v3: ... BBRv3 [v6.18.33+]` | **5 hunks FAILED** across 17 files, 32 offsets | **refused**: 1722 lines that cannot be carried from one Ubuntu kernel to the next, and unnecessary - `90-raye.conf` already sets `net.ipv4.tcp_congestion_control = bbr`, and the kernel loads `tcp_bbr` itself |
-| 48 | `XANMOD: Makefile: Move x86 instruction set selection to kernel-wide build` | 3 hunks FAILED (`Makefile:1116`, `arch/x86/Makefile:178`) - Ubuntu put its APX/EGPR lines in the very block the patch moves | **refused**: its point is `CONFIG_X86_64_VERSION=3`, which needs **AVX2**, so nothing older than Haswell starts. Raye promises to boot old machines. A separate flavour one day, never the default |
+| 46 | `tcp_bbr: v3: ... BBRv3 [v6.18.33+]` | **5 hunks FAILED** across 17 files, 32 offsets | **refused**: 1722 lines that cannot be carried from one Ubuntu kernel to the next, and unnecessary - `90-slate.conf` already sets `net.ipv4.tcp_congestion_control = bbr`, and the kernel loads `tcp_bbr` itself |
+| 48 | `XANMOD: Makefile: Move x86 instruction set selection to kernel-wide build` | 3 hunks FAILED (`Makefile:1116`, `arch/x86/Makefile:178`) - Ubuntu put its APX/EGPR lines in the very block the patch moves | **refused**: its point is `CONFIG_X86_64_VERSION=3`, which needs **AVX2**, so nothing older than Haswell starts. Slate promises to boot old machines. A separate flavour one day, never the default |
 | 7 + 43 | `XANMOD: sched: Add yield_type sysctl` and `Fix merge [1/2]: sched/proxy: Yield the donor task` | `kernel/sched/syscalls.c` hunk FAILED at 1343, and the fix-up at 1364. `kernel/sysctl.c` applies (offset −82) | **the only genuinely open one.** It exists on XanMod's 6.18 branch and not on their 7.0 branch, and `docs/xanmod.md` admitted it had only ever been compared by title. Now measured: it conflicts because Ubuntu 7.0 carries the `sched/proxy` donor-task rework - which is precisely what XanMod's own two `Fix merge` commits were written for, on 6.18 |
 
 ## What is actually new, and applies
@@ -177,7 +177,7 @@ Everything else that applies is already decided in this repository:
 `patches/` (3 of them: `0003` = XanMod 5, `0004` = XanMod 4, `0002` =
 XanMod 26), `experiments/` (9), or refused in `docs/xanmod.md` with its
 reason. **Applying the 36 wholesale would, among other things, turn off
-`DEBUG_BUGVERBOSE` - the stop code on Raye's own crash screen - and move
+`DEBUG_BUGVERBOSE` - the stop code on Slate's own crash screen - and move
 `localversion` handling, which decides the module path, so the signing and
 the TPM seal.** Those are patches 18, 19 and 20, and all three apply
 cleanly. *Applies* is not *wanted*.
@@ -205,14 +205,14 @@ Two refusals, and they are the whole point:
   build does not happen. Nothing is forced, no hunk is dropped.
 
 **Where it stops, and the owner has to know it.** The release's signature
-is his: the key lives in `/var/lib/raye-release/gnupg` and nothing is published
+is his: the key lives in `/var/lib/slate-release/gnupg` and nothing is published
 without him saying so. The chain is built to go as far as *a package built
 and tested* and then stop on a plain statement - « an update is ready, here
 is what it changes, here are the bench numbers ». It will never publish by
 itself, and that limit is deliberate, not an omission.
 
 **And the fallback never goes away.** Ubuntu's signed kernel stays the
-default in the boot menu, the Raye kernel gets one trial boot, and a disk
+default in the boot menu, the Slate kernel gets one trial boot, and a disk
 the TPM opens gets a second binding for the new kernel. That is the filet;
 no automatic chain is allowed to remove it.
 
@@ -230,9 +230,9 @@ had to remember, which is the opposite of nothing to do.
 | Piece | Where |
 |---|---|
 | trigger | `xanmod-check` |
-| units | `data/raye-xanmod-check.service` + `.timer` - daily, `Persistent=true` |
+| units | `data/slate-xanmod-check.service` + `.timer` - daily, `Persistent=true` |
 | the news | `xanmod/annonce.txt`, written only when there is news and **erased when there is not** |
-| channel | `RAYE_NOTIFY`, an **absolute** path, in `/etc/default/raye-xanmod-check` |
+| channel | `SLATE_NOTIFY`, an **absolute** path, in `/etc/default/slate-xanmod-check` |
 | tests | `tests/test_xanmod_check.py` - 14 checks, proven red on 6 injected regressions |
 
 **A plain timer on `check` would have rebuilt the silence it was meant
@@ -245,7 +245,7 @@ would have been reintroduced by the very thing meant to fix it. So the
 news has to leave a durable artefact, and a chain that cannot run has to
 **fail** rather than report nothing.
 
-**`RAYE_NOTIFY` must be an absolute path, and the trigger refuses a
+**`SLATE_NOTIFY` must be an absolute path, and the trigger refuses a
 bare name.** Measured twice in this lab: systemd and `ssh` both run a
 command with a `PATH` that has no `/usr/local/bin`, so a bare name is
 simply not found - and the notifier's own failure would be exactly the
@@ -258,7 +258,7 @@ red is the only thing left that says the channel is broken.
 The trigger looks by itself. It does **not** build, and that is a refusal,
 not a gap:
 
-- three of XanMod's patches **apply cleanly while breaking promises Raye
+- three of XanMod's patches **apply cleanly while breaking promises Slate
   makes** - `DEBUG_BUGVERBOSE=n` removes the stop code from the crash
   screen, and two `setlocalversion` patches move the module path, which
   breaks module signing **and** the TPM sealing of the disk;
@@ -271,9 +271,9 @@ units are written and tested; **installing them is one command, and it is
 the owner's**, since a timer is persistence on his machine:
 
 ```
-cp data/raye-xanmod-check.{service,timer} /etc/systemd/system/
-systemctl daemon-reload && systemctl enable --now raye-xanmod-check.timer
-systemctl list-timers raye-xanmod-check.timer
+cp data/slate-xanmod-check.{service,timer} /etc/systemd/system/
+systemctl daemon-reload && systemctl enable --now slate-xanmod-check.timer
+systemctl list-timers slate-xanmod-check.timer
 ```
 
 ## Not measured

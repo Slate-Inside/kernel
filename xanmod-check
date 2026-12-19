@@ -15,7 +15,7 @@
 #
 # It never runs `apply`. The chain stops at a reviewed manifest on
 # purpose: three of XanMod's patches apply cleanly while breaking promises
-# Raye makes -- DEBUG_BUGVERBOSE=n removes the stop code from the crash
+# Slate makes -- DEBUG_BUGVERBOSE=n removes the stop code from the crash
 # screen, and two setlocalversion patches move the module path, which
 # breaks module signing AND the TPM sealing of the disk. An unattended
 # build is not a convenience here, it is a way to ship a machine whose
@@ -23,9 +23,9 @@
 set -eu
 
 here=$(cd "$(dirname "$0")" && pwd)
-chaine=${RAYE_XANMOD_CHAIN:-$here/xanmod-lts-update.sh}
-annonce=${RAYE_XANMOD_ANNONCE:-$here/xanmod/annonce.txt}
-notifier=${RAYE_NOTIFY:-}
+chaine=${SLATE_XANMOD_CHAIN:-$here/xanmod-lts-update.sh}
+annonce=${SLATE_XANMOD_ANNONCE:-$here/xanmod/annonce.txt}
+notifier=${SLATE_NOTIFY:-}
 
 if [ "${1:-}" = "--montre" ]; then
     [ -r "$annonce" ] && cat "$annonce" || echo "nothing is waiting."
@@ -45,8 +45,8 @@ fi
 # silence we are trying to remove.
 if [ -n "$notifier" ]; then
     case $notifier in
-        /*) [ -x "$notifier" ] || { echo "xanmod-check: RAYE_NOTIFY=$notifier is not executable" >&2; exit 1; } ;;
-        *)  echo "xanmod-check: RAYE_NOTIFY must be an absolute path, got '$notifier'" >&2; exit 1 ;;
+        /*) [ -x "$notifier" ] || { echo "xanmod-check: SLATE_NOTIFY=$notifier is not executable" >&2; exit 1; } ;;
+        *)  echo "xanmod-check: SLATE_NOTIFY must be an absolute path, got '$notifier'" >&2; exit 1 ;;
     esac
 fi
 
@@ -65,7 +65,7 @@ if [ "$bouge" = no ]; then
 fi
 
 {
-    printf 'Raye kernel: the XanMod LTS chain has something for you.\n'
+    printf 'Slate kernel: the XanMod LTS chain has something for you.\n'
     printf 'Looked on %s.\n\n' "$(date -u '+%Y-%m-%d %H:%MZ')"
     printf '%s\n' "$sortie"
     printf '\nNothing was built and nothing was signed: run\n'
@@ -79,7 +79,7 @@ mv "$annonce.neuf" "$annonce"
 # reaches him is broken, the unit going red is the only thing left that
 # says so. A silent `|| :` here would rebuild the silence on purpose.
 if [ -n "$notifier" ]; then
-    "$notifier" "Raye kernel: XanMod LTS moved" < "$annonce" \
+    "$notifier" "Slate kernel: XanMod LTS moved" < "$annonce" \
         || { echo "xanmod-check: $notifier failed; the news is in $annonce" >&2; exit 1; }
 fi
 exit 0

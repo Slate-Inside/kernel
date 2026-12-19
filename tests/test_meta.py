@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # meta/build-meta.sh: the archive packages that always point at the newest
-# Raye kernel (linux-raye, linux-image-raye, linux-headers-raye) and at its
-# NVIDIA modules (linux-modules-nvidia-<branch>-raye). Built here from tiny
+# Slate kernel (linux-slate, linux-image-slate, linux-headers-slate) and at its
+# NVIDIA modules (linux-modules-nvidia-<branch>-slate). Built here from tiny
 # stand-in packages, then read back with dpkg-deb.
 
 import os
@@ -12,8 +12,8 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 SCRIPT = os.path.join(os.path.dirname(HERE), "meta", "build-meta.sh")
 NVIDIA = os.path.join(os.path.dirname(HERE), "nvidia", "build-nvidia-modules.sh")
-REL = "7.0.14-44r4-raye"
-KVER = "7.0.0-44.44+raye4"
+REL = "7.0.14-44r4-slate"
+KVER = "7.0.0-44.44+slate4"
 NVVER = "580.178.04-0ubuntu0.26.04.1"
 
 
@@ -39,8 +39,8 @@ def field(path, name):
 def built(tmp_path):
     image = deb(tmp_path, f"linux-image-{REL}", KVER)
     headers = deb(tmp_path, f"linux-headers-{REL}", KVER)
-    nv_open = deb(tmp_path, f"linux-modules-nvidia-580-open-{REL}", f"{NVVER}+raye1")
-    nv = deb(tmp_path, f"linux-modules-nvidia-580-{REL}", f"{NVVER}+raye1")
+    nv_open = deb(tmp_path, f"linux-modules-nvidia-580-open-{REL}", f"{NVVER}+slate1")
+    nv = deb(tmp_path, f"linux-modules-nvidia-580-{REL}", f"{NVVER}+slate1")
     out = tmp_path / "out"
     subprocess.run(["sh", SCRIPT, str(out), image, headers, nv_open, nv], check=True)
     return {p.split("_")[0]: str(out / p) for p in os.listdir(out)}
@@ -51,55 +51,55 @@ def test_script_is_valid_sh():
 
 
 def test_the_kernel_metapackages_point_at_this_build(built):
-    assert set(built) == {"linux-raye", "linux-image-raye", "linux-headers-raye",
-                          "linux-modules-nvidia-580-open-raye", "linux-modules-nvidia-580-raye"}
-    assert field(built["linux-image-raye"], "Depends") == f"linux-image-{REL} (= {KVER})"
-    assert field(built["linux-headers-raye"], "Depends") == f"linux-headers-{REL} (= {KVER})"
-    assert field(built["linux-raye"], "Depends") == \
-        f"linux-image-raye (= {KVER}), linux-headers-raye (= {KVER})"
-    for p in ("linux-raye", "linux-image-raye", "linux-headers-raye"):
+    assert set(built) == {"linux-slate", "linux-image-slate", "linux-headers-slate",
+                          "linux-modules-nvidia-580-open-slate", "linux-modules-nvidia-580-slate"}
+    assert field(built["linux-image-slate"], "Depends") == f"linux-image-{REL} (= {KVER})"
+    assert field(built["linux-headers-slate"], "Depends") == f"linux-headers-{REL} (= {KVER})"
+    assert field(built["linux-slate"], "Depends") == \
+        f"linux-image-slate (= {KVER}), linux-headers-slate (= {KVER})"
+    for p in ("linux-slate", "linux-image-slate", "linux-headers-slate"):
         assert field(built[p], "Version") == KVER
         assert field(built[p], "Architecture") == "amd64"
 
 
 def test_the_nvidia_metapackage_stands_in_for_dkms(built):
-    # nvidia-driver-580-open depends on nvidia-dkms-580-open: the Raye
+    # nvidia-driver-580-open depends on nvidia-dkms-580-open: the Slate
     # modules must satisfy it, or apt pulls DKMS, which builds and signs
     # with a key made on the computer (Easy Anti-Cheat refuses it)
-    p = built["linux-modules-nvidia-580-open-raye"]
+    p = built["linux-modules-nvidia-580-open-slate"]
     assert field(p, "Depends") == \
-        f"linux-modules-nvidia-580-open-{REL} (= {NVVER}+raye1), nvidia-kernel-common-580 (>= 580.178.04)"
+        f"linux-modules-nvidia-580-open-{REL} (= {NVVER}+slate1), nvidia-kernel-common-580 (>= 580.178.04)"
     assert field(p, "Provides") == f"nvidia-dkms-580-open (= {NVVER}), nvidia-prebuilt-kernel"
-    # a newer driver from Ubuntu waits until Raye built its modules
+    # a newer driver from Ubuntu waits until Slate built its modules
     assert field(p, "Breaks") == "nvidia-kernel-common-580 (>= 580.178.04+1~)"
-    assert field(built["linux-modules-nvidia-580-raye"], "Provides") == \
+    assert field(built["linux-modules-nvidia-580-slate"], "Provides") == \
         f"nvidia-dkms-580 (= {NVVER}), nvidia-prebuilt-kernel"
 
 
 def test_nvidia_metapackage_version_grows_with_the_kernel_and_the_driver(built):
-    v = field(built["linux-modules-nvidia-580-open-raye"], "Version")
+    v = field(built["linux-modules-nvidia-580-open-slate"], "Version")
     assert v == f"{KVER}+nv580.178.04"
 
     def newer(a, b):
         return subprocess.run(["dpkg", "--compare-versions", a, "gt", b]).returncode == 0
-    assert newer("7.0.0-44.44+raye4+nv580.181.02", v)      # driver update
-    assert newer("7.0.0-45.45+raye1+nv580.178.04", v)      # kernel update
-    assert newer("7.0.0-44.44+raye5+nv580.178.04", v)      # rebuild
+    assert newer("7.0.0-44.44+slate4+nv580.181.02", v)      # driver update
+    assert newer("7.0.0-45.45+slate1+nv580.178.04", v)      # kernel update
+    assert newer("7.0.0-44.44+slate5+nv580.178.04", v)      # rebuild
 
 
 def test_the_breaks_lets_the_same_driver_rebuilt_through():
     def holds(version):
         return subprocess.run(["dpkg", "--compare-versions", version, "ge", "580.178.04+1~"]).returncode == 0
     assert not holds("580.178.04-0ubuntu0.26.04.2")   # same upstream, new Ubuntu build
-    assert holds("580.181.02-0ubuntu0.26.04.1")       # new upstream: wait for Raye's modules
+    assert holds("580.181.02-0ubuntu0.26.04.1")       # new upstream: wait for Slate's modules
     assert holds("580.178.05-0ubuntu1")
 
 
-def test_refuses_a_package_that_is_not_a_raye_kernel(tmp_path):
+def test_refuses_a_package_that_is_not_a_slate_kernel(tmp_path):
     bad = deb(tmp_path, "linux-image-7.0.0-44-generic", "7.0.0-44.44")
     headers = deb(tmp_path, f"linux-headers-{REL}", KVER)
     r = subprocess.run(["sh", SCRIPT, str(tmp_path / "o"), bad, headers], capture_output=True, text=True)
-    assert r.returncode != 0 and "not a Raye kernel" in r.stderr
+    assert r.returncode != 0 and "not a Slate kernel" in r.stderr
 
 
 def test_the_per_kernel_nvidia_package_also_stands_in_for_dkms():
@@ -108,7 +108,7 @@ def test_the_per_kernel_nvidia_package_also_stands_in_for_dkms():
     s = open(NVIDIA, encoding="utf-8").read()
     assert "Provides: nvidia-dkms-$branch (= $nvver), nvidia-prebuilt-kernel" in s
     # its old virtual name is now the metapackage's real name
-    assert "Provides: linux-modules-nvidia-$branch-raye" not in s
+    assert "Provides: linux-modules-nvidia-$branch-slate" not in s
 
 
 @pytest.mark.parametrize(("locale", "lang"), [
@@ -119,9 +119,9 @@ def test_the_per_kernel_nvidia_package_also_stands_in_for_dkms():
 ])
 def test_image_metapackage_sets_crash_language(built, tmp_path, locale, lang):
     root = tmp_path / "pkg"
-    subprocess.run(["dpkg-deb", "-R", built["linux-image-raye"], str(root)],
+    subprocess.run(["dpkg-deb", "-R", built["linux-image-slate"], str(root)],
                    check=True)
-    cfg = "/etc/default/grub.d/63-raye-crash-lang.cfg"
+    cfg = "/etc/default/grub.d/63-slate-crash-lang.cfg"
     assert (root / "DEBIAN" / "conffiles").read_text().splitlines() == [cfg]
     snippet = (root / cfg.lstrip("/")).read_text()
     locale_file = tmp_path / "locale"
@@ -137,4 +137,4 @@ def test_image_metapackage_sets_crash_language(built, tmp_path, locale, lang):
          "sh", str(injected), str(locale_file)],
         check=True, capture_output=True, text=True,
     )
-    assert result.stdout == f"quiet splash raye.lang={lang}"
+    assert result.stdout == f"quiet splash slate.lang={lang}"

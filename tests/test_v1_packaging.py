@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-# V1: the kernel is the only one on an installed Raye (Ubuntu's goes),
+# V1: the kernel is the only one on an installed Slate (Ubuntu's goes),
 # so every build must install next to the previous one, and the package
-# must satisfy raye-system's dependency in place of Ubuntu's kernel.
+# must satisfy slate-system's dependency in place of Ubuntu's kernel.
 
 import os
 import subprocess
@@ -27,23 +27,23 @@ def test_every_build_has_a_kernel_release_of_its_own():
 def test_localversion_reads_as_intended():
     # the same shell expansion build.sh runs, on the version it builds
     out = subprocess.run(
-        ["sh", "-c", 'version=7.0.0-44.44; rev=4; flavour=raye; abi=${version%.*}; '
+        ["sh", "-c", 'version=7.0.0-44.44; rev=4; flavour=slate; abi=${version%.*}; '
          'echo "-${abi##*-}r$rev-$flavour"'], capture_output=True, text=True).stdout.strip()
-    assert out == "-44r4-raye"
+    assert out == "-44r4-slate"
 
 
-def test_the_image_provides_raye_kernel_image(tmp_path):
+def test_the_image_provides_slate_kernel_image(tmp_path):
     # run the two control edits of build.sh on a control file without,
     # then with, a Provides line
     s = text()
-    start = s.index('    if [ -n "$upstream" ] && [ "${TUNING:-raye}" != raye ]; then')
+    start = s.index('    if [ -n "$upstream" ] && [ "${TUNING:-slate}" != slate ]; then')
     end = s.index("    fi", start) + len("    fi")
     snippet = s[start:end]
     for before, want in (
-            ("Package: linux-image-7.0.15-44r4-raye\nVersion: 1\n",
-             "Provides: raye-kernel-image"),
+            ("Package: linux-image-7.0.15-44r4-slate\nVersion: 1\n",
+             "Provides: slate-kernel-image"),
             ("Package: linux-image-x\nProvides: linux-image\nVersion: 1\n",
-             "Provides: linux-image, raye-kernel-image")):
+             "Provides: linux-image, slate-kernel-image")):
         d = tmp_path / "pkg" / "DEBIAN"
         d.mkdir(parents=True, exist_ok=True)
         (d / "control").write_text(before)

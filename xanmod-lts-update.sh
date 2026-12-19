@@ -8,7 +8,7 @@
 #   ./xanmod-lts-update.sh apply      the whole chain, as far as a built and
 #                                     tested package, then stops
 #
-# Raye's kernel is Ubuntu's. What follows XanMod is the SERIES, their LTS
+# Slate's kernel is Ubuntu's. What follows XanMod is the SERIES, their LTS
 # patches on top, the way patches/0001 and 0002 already are. docs/xanmod-lts.md
 # is the measurement behind that; xanmod/manifest.txt is the reviewed verdict
 # per patch, and this script refuses to build without it.
@@ -23,24 +23,24 @@
 # owner saying so. "I want nothing to do" ends there, on purpose.
 #
 # AND THE FALLBACK NEVER GOES AWAY. Ubuntu's signed kernel stays the
-# default in the boot menu, the Raye kernel gets one trial boot, and a disk
+# default in the boot menu, the Slate kernel gets one trial boot, and a disk
 # the TPM opens gets a second binding. Nothing here touches the boot default
 # and nothing here removes Ubuntu's kernel.
 #
 # Environment, all with sane defaults (the tests use them to doctor a run):
-#   KEYS                   the raye-mok / raye-boot pairs, as build.sh wants
-#   RAYE_CHAIN_MIN_GO      free space demanded before a build (default 50)
-#   RAYE_XANMOD_MANIFEST   the reviewed verdicts (default xanmod/manifest.txt)
-#   RAYE_CHAIN_OFFLINE=1   skip the two network lookups and say so
-#   RAYE_CHAIN_WORK        where the build would happen (default ./work)
+#   KEYS                   the slate-mok / slate-boot pairs, as build.sh wants
+#   SLATE_CHAIN_MIN_GO      free space demanded before a build (default 50)
+#   SLATE_XANMOD_MANIFEST   the reviewed verdicts (default xanmod/manifest.txt)
+#   SLATE_CHAIN_OFFLINE=1   skip the two network lookups and say so
+#   SLATE_CHAIN_WORK        where the build would happen (default ./work)
 
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 mode=${1:-check}
-keys=${KEYS:-/var/lib/raye-release}
-min_go=${RAYE_CHAIN_MIN_GO:-50}
-manifeste=${RAYE_XANMOD_MANIFEST:-$here/xanmod/manifest.txt}
-work=${RAYE_CHAIN_WORK:-$here/work}
+keys=${KEYS:-/var/lib/slate-release}
+min_go=${SLATE_CHAIN_MIN_GO:-50}
+manifeste=${SLATE_XANMOD_MANIFEST:-$here/xanmod/manifest.txt}
+work=${SLATE_CHAIN_WORK:-$here/work}
 etat=$here/xanmod/etat.txt
 
 case $mode in
@@ -62,7 +62,7 @@ say "mode: $mode (check is the default; it builds nothing)"
 # ---------------------------------------------------------------- what moved
 etiquette=""
 version_ubuntu=""
-if [ "${RAYE_CHAIN_OFFLINE:-}" = 1 ]; then
+if [ "${SLATE_CHAIN_OFFLINE:-}" = 1 ]; then
     say "offline: the XanMod tag and the Ubuntu version were not looked up"
 else
     etiquette=$(python3 "$here/xanmod_lts.py" tag 2>/dev/null || true)
@@ -88,13 +88,13 @@ fi
 if ! python3 "$here/xanmod_lts.py" --have >/dev/null 2>&1; then
     manque "no usable manifest of reviewed verdicts; ./xanmod_lts.py review <tag>"
 fi
-[ -r "$manifeste" ] || manque "RAYE_XANMOD_MANIFEST: cannot read $manifeste"
+[ -r "$manifeste" ] || manque "SLATE_XANMOD_MANIFEST: cannot read $manifeste"
 
-# The modules are signed with the Raye key. Without it the build ends with a
+# The modules are signed with the Slate key. Without it the build ends with a
 # kernel whose modules Secure Boot refuses -- dm-crypt first, so an encrypted
 # disk never opens. That has to be refused before the hour of compiling, not
 # after.
-for f in raye-mok.key raye-mok.pem raye-boot.key raye-boot.pem; do
+for f in slate-mok.key slate-mok.pem slate-boot.key slate-boot.pem; do
     [ -r "$keys/$f" ] || manque "KEYS: $keys/$f is missing or unreadable"
 done
 
@@ -136,11 +136,11 @@ fi
 say "proving the whole XanMod LTS series applies to linux=$version_ubuntu"
 python3 "$here/xanmod_lts.py" check "$etiquette" --tree "$work/linux-${version_ubuntu%%-*}"
 
-say "building (build.sh: Ubuntu's source, the Raye series, modules signed)"
+say "building (build.sh: Ubuntu's source, the Slate series, modules signed)"
 KEYS="$keys" "$here/build.sh" "$version_ubuntu"
 
 say "the repository's own tests"
-/srv/raye/iso/tools/raye-tests --repo kernel --no-iso
+/srv/slate/iso/tools/slate-tests --repo kernel --no-iso
 
 say "the bench (docs/bench.md is what turns any of this into a verdict)"
 echo "    run the two programs of tests/bench/ against the new kernel and"

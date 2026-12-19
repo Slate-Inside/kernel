@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# The options games rely on are written in config/raye.config, and build.sh
+# The options games rely on are written in config/slate.config, and build.sh
 # refuses a configuration that lost one of them.
 #
 #   python3 -m pytest tests/test_gaming_config.py
@@ -10,7 +10,7 @@ import subprocess
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
-CONFIG = os.path.join(REPO, "config", "raye.config")
+CONFIG = os.path.join(REPO, "config", "slate.config")
 BUILD = os.path.join(REPO, "build.sh")
 
 # option -> value, as Ubuntu's generic 7.0.0-43.43 has it
@@ -49,7 +49,7 @@ def test_config_holds_the_gaming_options():
     with open(CONFIG, encoding="utf-8") as f:
         have = options(f.read())
     wrong = {k: have.get(k) for k, v in GAMING.items() if have.get(k) != v}
-    assert not wrong, "missing or changed in config/raye.config: %r" % wrong
+    assert not wrong, "missing or changed in config/slate.config: %r" % wrong
 
 
 def config_check():
@@ -64,10 +64,10 @@ def config_check():
 def run_check(tmp_path, merged):
     os.makedirs(tmp_path / "config")
     with open(CONFIG, encoding="utf-8") as f:
-        (tmp_path / "config" / "raye.config").write_text(f.read())
+        (tmp_path / "config" / "slate.config").write_text(f.read())
     (tmp_path / ".config").write_text(merged)
     script = tmp_path / "check.sh"
-    script.write_text("set -eu\nfragment=%s/config/raye.config\nextra_config=\n%s\nprintf '%%s' \"$missing\"\n"
+    script.write_text("set -eu\nfragment=%s/config/slate.config\nextra_config=\n%s\nprintf '%%s' \"$missing\"\n"
                       % (tmp_path, config_check()))
     r = subprocess.run(["sh", str(script)], cwd=str(tmp_path),
                        capture_output=True, text=True)

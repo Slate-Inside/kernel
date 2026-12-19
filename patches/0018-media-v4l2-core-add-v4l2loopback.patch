@@ -5,8 +5,8 @@ with the kernel. As an out-of-tree DKMS module it is compiled on the
 computer and signed with a key made there, which Secure Boot only
 accepts once that local key is enrolled, and an enrolled local key is
 exactly what Easy Anti-Cheat Linux v2 refuses (every enrolled key must
-be well known). Built here, it is signed with the Raye key like every
-other module. CONFIG_V4L2_LOOPBACK=m in config/raye.config.
+be well known). Built here, it is signed with the Slate key like every
+other module. CONFIG_V4L2_LOOPBACK=m in config/slate.config.
 
 From CachyOS (commit 93ff52708be5, "CACHY: v4l2-core: add v4l2loopback",
 Peter Jung), which carries v4l2loopback by Umlaut Software Development

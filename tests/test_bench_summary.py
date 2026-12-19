@@ -49,7 +49,7 @@ def test_frame_line(tmp_path):
 
 def test_mangohud_lows(tmp_path):
     # MangoHud CSV: two header lines (system info), then a column header
-    rows = ["os,cpu,gpu", "Raye,x,y", "fps,frametime,cpu_load"]
+    rows = ["os,cpu,gpu", "Slate,x,y", "fps,frametime,cpu_load"]
     rows += ["%d,%f,10" % (1000 / ft, ft) for ft in [10.0] * 98 + [40.0, 50.0]]
     p = tmp_path / "game.csv"
     p.write_text("\n".join(rows) + "\n")

@@ -1,12 +1,12 @@
 # What came from XanMod, and what did not
 
-Raye's kernel is Ubuntu's. XanMod is a kernel built for desktops on the
+Slate's kernel is Ubuntu's. XanMod is a kernel built for desktops on the
 same upstream source, and its series is a ready-made list of the changes
 desktop kernels usually carry. The decision (2026-11-05) was to take the
 useful patches, never the whole kernel: XanMod's long-term line is 6.18
 and Ubuntu 26.04 ships 7.0, so taking their kernel would mean going back
 two versions and losing the recent hardware support that is the point of
-Raye.
+Slate.
 
 This file is the outcome of a survey made patch by patch.
 
@@ -61,7 +61,7 @@ whether any of it moves to `patches/`.
   aimed at how a desktop feels while the disk is busy. Measure as a batch
   first, then one at a time.
 - **`blk-wbt-2ms`**, on its own, never in that batch. It is the one that
-  can make things worse on the hardware Raye cares about: it gives a hard
+  can make things worse on the hardware Slate cares about: it gives a hard
   disk the 2 ms latency target meant for flash, and the way write-back
   throttling meets a target it cannot reach is by holding writes back. A
   gain on an SSD and a loss on a hard disk would cancel out in a batch.
@@ -78,7 +78,7 @@ whether any of it moves to `patches/`.
 
 | | Why |
 |---|---|
-| `CONFIG_X86_64_VERSION=3` and the ISA-level patches | v3 needs AVX2, so nothing older than Haswell starts. XanMod ships `=3`; Raye promises to boot on old machines. A separate flavour one day, never the default |
+| `CONFIG_X86_64_VERSION=3` and the ISA-level patches | v3 needs AVX2, so nothing older than Haswell starts. XanMod ships `=3`; Slate promises to boot on old machines. A separate flavour one day, never the default |
 | `DEBUG_BUGVERBOSE=n` | Takes the file and line out of a `BUG()` report, which is what the stop code on the crash screen comes from. Both are `=y` today. ~70 kB against the one screen a user ever sees |
 | `HZ_500` | Ubuntu is at **1000**, XanMod at 250. Read from both configs. Adding a 500 Hz option would be a step down |
 | `cpufreq` ondemand/conservative tuning | Ubuntu starts on `schedutil`; the patch touches neither governor |
@@ -99,30 +99,30 @@ whether any of it moves to `patches/`.
 `vm.swappiness`, `vm.vfs_cache_pressure` and `vm.max_map_count` are
 sysctl defaults. They do not belong in a patch, and they do not belong in
 this repository either: this repository builds a kernel, not a system.
-They live in `/etc/sysctl.d/90-raye.conf`, shipped by `raye-base`
-(`iso/packages/raye-base/release/tuning/90-raye.conf`).
+They live in `/etc/sysctl.d/90-slate.conf`, shipped by `slate-base`
+(`iso/packages/slate-base/release/tuning/90-slate.conf`).
 
 Two of the three are already decided there, and one of them in the
 opposite direction:
 
-- **`vm.swappiness`: Raye sets 150, XanMod wants 10.** Raye swaps to
+- **`vm.swappiness`: Slate sets 150, XanMod wants 10.** Slate swaps to
   zram, where swapping out costs a compression and dropping file cache
   costs a disk read, so swapping sooner is the right answer. Taking
   XanMod's value would undo a deliberate choice.
 - **`vm.max_map_count`: already high.** Ubuntu's own
-  `55-map-count.conf` sets 1048576, Raye deliberately removed its
-  duplicate, and `raye-base`'s own test fails if it is set again. Wine
+  `55-map-count.conf` sets 1048576, Slate deliberately removed its
+  duplicate, and `slate-base`'s own test fails if it is set again. Wine
   and Proton are served already.
 - **`vm.vfs_cache_pressure`** is the only one still open, and it is
-  `raye-base`'s to take.
+  `slate-base`'s to take.
 
 ## BBR is already on, and a fragment cannot turn it on here
 
 The survey suggests replacing the BBRv3 patch with
-`CONFIG_DEFAULT_TCP_CONG="bbr"` in `config/raye.config`. That was not
+`CONFIG_DEFAULT_TCP_CONG="bbr"` in `config/slate.config`. That was not
 done, for two measured reasons.
 
-It is unnecessary: `90-raye.conf` already sets
+It is unnecessary: `90-slate.conf` already sets
 `net.ipv4.tcp_congestion_control = bbr`, with `net.core.default_qdisc =
 fq` next to it, and the kernel loads `tcp_bbr` itself when the sysctl
 asks for it.

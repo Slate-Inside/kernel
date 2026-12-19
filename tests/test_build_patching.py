@@ -52,9 +52,9 @@ def block(first_line):
     raise AssertionError("not found in build.sh: " + first_line)
 
 
-PATCH_STAGE = block("if [ ! -f .raye-patches ]; then")
-UNPACK_GUARD = block('if [ -d "$src" ] && [ -f "$src/.raye-patching" ]; then')
-DONE = "RAYE_PATCH_STAGE_DONE"
+PATCH_STAGE = block("if [ ! -f .slate-patches ]; then")
+UNPACK_GUARD = block('if [ -d "$src" ] && [ -f "$src/.slate-patching" ]; then')
+DONE = "SLATE_PATCH_STAGE_DONE"
 
 # Everything the lifted block reads, and nothing else. The list of patches is
 # build.sh's business and is not what these tests are about; applying them is.
@@ -134,8 +134,8 @@ def test_patch_is_called_once_and_refuses_fuzz():
 
 def test_a_failed_patch_stops_the_build():
     assert "die " in PATCH_STAGE, "patch's exit status is not acted on"
-    assert ": > .raye-patching" in PATCH_STAGE, "no marker for a run that stops half way"
-    assert "rm -f .raye-patching" in PATCH_STAGE, "the marker is never cleared"
+    assert ": > .slate-patching" in PATCH_STAGE, "no marker for a run that stops half way"
+    assert "rm -f .slate-patching" in PATCH_STAGE, "the marker is never cleared"
 
 
 # --- applying the series -----------------------------------------------------
@@ -147,8 +147,8 @@ def test_series_applies_once(tmp_path):
     assert DONE in r.stdout
     assert "int e_patched;" in read(os.path.join(tree, "alpha.c"))
     assert "long t_patched;" in read(os.path.join(tree, "beta.c"))
-    assert os.path.exists(os.path.join(tree, ".raye-patches"))
-    assert not os.path.exists(os.path.join(tree, ".raye-patching")), \
+    assert os.path.exists(os.path.join(tree, ".slate-patches"))
+    assert not os.path.exists(os.path.join(tree, ".slate-patching")), \
         "the marker must be gone once the series is in"
 
 
@@ -160,13 +160,13 @@ def test_second_application_of_the_same_series_is_refused(tmp_path):
     assert apply().returncode == 0
     # the markers are what tell build.sh the series is in; without them the
     # tree looks fresh, which is exactly how an upstreamed patch looks
-    os.remove(os.path.join(tree, ".raye-patches"))
+    os.remove(os.path.join(tree, ".slate-patches"))
     r = apply()
     assert r.returncode != 0, "a second application was accepted:\n" + r.stdout + r.stderr
     out = r.stdout + r.stderr
     assert "0001-alpha.patch" in out, "the failing patch is not named:\n" + out
     assert DONE not in r.stdout, "the stage reported success"
-    assert os.path.exists(os.path.join(tree, ".raye-patching")), \
+    assert os.path.exists(os.path.join(tree, ".slate-patching")), \
         "the marker must stay so the next run unpacks the source again"
 
 
@@ -207,13 +207,13 @@ def test_a_half_patched_tree_is_unpacked_again(tmp_path):
         path = str(tmp_path / name)
         write(os.path.join(path, "Makefile"), "")
         if applied is not None:
-            write(os.path.join(path, ".raye-patches"), applied)
+            write(os.path.join(path, ".slate-patches"), applied)
         if marker:
-            write(os.path.join(path, ".raye-patching"), "")
+            write(os.path.join(path, ".slate-patching"), "")
         return path
 
     # a run that stopped half way: the marker decides, even though the series
-    # recorded in .raye-patches is the one asked for
+    # recorded in .slate-patches is the one asked for
     half = tree("half", marker=True, applied=want)
     guard_run("half")
     assert not os.path.exists(half), "a tree left half patched was kept"

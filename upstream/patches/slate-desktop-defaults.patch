@@ -11,7 +11,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
  
  	  If unsure, say N here.
  
-+config RAYE_DESKTOP_DEFAULTS
++config SLATE_DESKTOP_DEFAULTS
 +	bool "Desktop defaults for memory, block and idle"
 +	default y
 +
@@ -26,7 +26,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
   */
 -static unsigned int __read_mostly sysctl_compaction_proactiveness = 20;
 +static unsigned int __read_mostly sysctl_compaction_proactiveness =
-+	IS_ENABLED(CONFIG_RAYE_DESKTOP_DEFAULTS) ? 0 : 20;
++	IS_ENABLED(CONFIG_SLATE_DESKTOP_DEFAULTS) ? 0 : 20;
  static int sysctl_extfrag_threshold = 500;
  static int __read_mostly sysctl_compact_memory;
  
@@ -38,7 +38,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
  int user_min_free_kbytes = -1;
 -static int watermark_boost_factor __read_mostly = 15000;
 +static int watermark_boost_factor __read_mostly =
-+	IS_ENABLED(CONFIG_RAYE_DESKTOP_DEFAULTS) ? 0 : 15000;
++	IS_ENABLED(CONFIG_SLATE_DESKTOP_DEFAULTS) ? 0 : 15000;
  static int watermark_scale_factor = 10;
  int defrag_mode;
  
@@ -48,7 +48,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
  #ifdef CONFIG_TRANSPARENT_HUGEPAGE_MADVISE
  	(1<<TRANSPARENT_HUGEPAGE_REQ_MADV_FLAG)|
  #endif
-+#ifdef CONFIG_RAYE_DESKTOP_DEFAULTS
++#ifdef CONFIG_SLATE_DESKTOP_DEFAULTS
 +	(1<<TRANSPARENT_HUGEPAGE_DEFRAG_KSWAPD_OR_MADV_FLAG)|
 +#else
  	(1<<TRANSPARENT_HUGEPAGE_DEFRAG_REQ_MADV_FLAG)|
@@ -64,7 +64,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
  /* to protect the working set of the last N jiffies */
 -static unsigned long lru_gen_min_ttl __read_mostly;
 +static unsigned long lru_gen_min_ttl __read_mostly =
-+	IS_ENABLED(CONFIG_RAYE_DESKTOP_DEFAULTS) ? HZ : 0;
++	IS_ENABLED(CONFIG_SLATE_DESKTOP_DEFAULTS) ? HZ : 0;
  
  static void lru_gen_age_node(struct pglist_data *pgdat, struct scan_control *sc)
  {
@@ -74,7 +74,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
  	QUEUE_FLAG_MAX
  };
  
-+#ifdef CONFIG_RAYE_DESKTOP_DEFAULTS
++#ifdef CONFIG_SLATE_DESKTOP_DEFAULTS
 +#define QUEUE_FLAG_MQ_DEFAULT	((1UL << QUEUE_FLAG_SAME_COMP) | \
 +				 (1UL << QUEUE_FLAG_SAME_FORCE))
 +#else
@@ -90,7 +90,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
   */
  static const int read_expire = HZ / 2;  /* max time before a read is submitted. */
 -static const int write_expire = 5 * HZ; /* ditto for writes, these limits are SOFT! */
-+static const int write_expire = IS_ENABLED(CONFIG_RAYE_DESKTOP_DEFAULTS) ? HZ : 5 * HZ;
++static const int write_expire = IS_ENABLED(CONFIG_SLATE_DESKTOP_DEFAULTS) ? HZ : 5 * HZ;
  /*
   * Time after which to dispatch lower priority requests even if higher
   * priority requests are pending.
@@ -99,7 +99,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
  	dd->fifo_expire[DD_WRITE] = write_expire;
  	dd->writes_starved = writes_starved;
 -	dd->front_merges = 1;
-+	dd->front_merges = !IS_ENABLED(CONFIG_RAYE_DESKTOP_DEFAULTS);
++	dd->front_merges = !IS_ENABLED(CONFIG_SLATE_DESKTOP_DEFAULTS);
  	dd->last_dir = DD_WRITE;
  	dd->fifo_batch = fifo_batch;
  	dd->prio_aging_expire = prio_aging_expire;
@@ -131,7 +131,7 @@ run time. Also map DEFAULT_BBR3 to "bbr3".
  
 +#ifdef CONFIG_X86
 +	if (bm_check_disable < 0)
-+		bm_check_disable = IS_ENABLED(CONFIG_RAYE_DESKTOP_DEFAULTS) &&
++		bm_check_disable = IS_ENABLED(CONFIG_SLATE_DESKTOP_DEFAULTS) &&
 +				   boot_cpu_data.x86_vendor == X86_VENDOR_AMD &&
 +				   boot_cpu_data.x86 >= 0x17;
 +#endif

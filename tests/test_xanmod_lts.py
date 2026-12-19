@@ -151,7 +151,7 @@ def test_une_serie_amputee_fait_refuser():
 
 def test_le_script_dit_en_une_ligne_ce_qu_il_faut_lancer():
     """Like fetch-sources.sh --have: the remedy comes from the side that
-    knows it, so iso/tools/raye-tests can lift the line into its report
+    knows it, so iso/tools/slate-tests can lift the line into its report
     instead of carrying a copy that goes stale."""
     p = subprocess.run([sys.executable, os.path.join(REPO, "xanmod_lts.py"),
                         "--have"], capture_output=True, text=True, cwd=REPO)

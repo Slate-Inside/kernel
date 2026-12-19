@@ -1,8 +1,8 @@
-Raye crash screen
+Slate crash screen
 
 When the kernel panics, the screen turns night violet and shows the
-largest crash picture that fits. The picture contains the Raye logo and
-two sentences in Inter. The raye.lang= boot parameter selects English,
+largest crash picture that fits. The picture contains the Slate logo and
+two sentences in Inter. The slate.lang= boot parameter selects English,
 French, Spanish, German, Portuguese or Italian. English is the default.
 Both sizes are built as mono logos from the PBMs made by art/crash.py.
 The help address and stop code are drawn below the picture.
@@ -35,11 +35,11 @@ index d6d3b8d..c8e8cb4 100644
 +
  static struct drm_panic_line panic_msg[] = {
 -	PANIC_LINE("KERNEL PANIC!"),
-+	PANIC_LINE("Raye ran into a problem and needs to restart."),
++	PANIC_LINE("Slate ran into a problem and needs to restart."),
 +	PANIC_LINE("Your files are safe. It restarts by itself."),
  	PANIC_LINE(""),
 -	PANIC_LINE("Please reboot your computer."),
-+	PANIC_LINE("Help: github.com/Raye-Linux/handbook"),
++	PANIC_LINE("Help: github.com/Slate-Inside/handbook"),
  	PANIC_LINE(""),
 -	PANIC_LINE(""), /* will be replaced by the panic description */
 +	PANIC_LINE(""), /* will be replaced by "Stop code: " and the panic description */
@@ -47,7 +47,7 @@ index d6d3b8d..c8e8cb4 100644
  
  static const size_t panic_msg_lines = ARRAY_SIZE(panic_msg);
  
-+/* the Raye eye, for the screens that still draw an ASCII logo */
++/* the SlateOS logo, for the screens that still draw an ASCII logo */
  static const struct drm_panic_line logo_ascii[] = {
 -	PANIC_LINE("     .--.        _"),
 -	PANIC_LINE("    |o_o |      | |"),
@@ -70,42 +70,42 @@ index d6d3b8d..c8e8cb4 100644
 +static const struct linux_logo *logo_small;
 +
 +#ifdef CONFIG_LOGO_LINUX_MONO
-+extern const struct linux_logo logo_raye_en_small_mono;
-+extern const struct linux_logo logo_raye_fr_mono, logo_raye_fr_small_mono;
-+extern const struct linux_logo logo_raye_es_mono, logo_raye_es_small_mono;
-+extern const struct linux_logo logo_raye_de_mono, logo_raye_de_small_mono;
-+extern const struct linux_logo logo_raye_pt_mono, logo_raye_pt_small_mono;
-+extern const struct linux_logo logo_raye_it_mono, logo_raye_it_small_mono;
++extern const struct linux_logo logo_slate_en_small_mono;
++extern const struct linux_logo logo_slate_fr_mono, logo_slate_fr_small_mono;
++extern const struct linux_logo logo_slate_es_mono, logo_slate_es_small_mono;
++extern const struct linux_logo logo_slate_de_mono, logo_slate_de_small_mono;
++extern const struct linux_logo logo_slate_pt_mono, logo_slate_pt_small_mono;
++extern const struct linux_logo logo_slate_it_mono, logo_slate_it_small_mono;
 +
 +static const struct {
 +	const char *lang;
 +	const struct linux_logo *large;
 +	const struct linux_logo *small;
-+} raye_pictures[] __initconst = {
-+	{ "en", &logo_linux_mono, &logo_raye_en_small_mono },
-+	{ "fr", &logo_raye_fr_mono, &logo_raye_fr_small_mono },
-+	{ "es", &logo_raye_es_mono, &logo_raye_es_small_mono },
-+	{ "de", &logo_raye_de_mono, &logo_raye_de_small_mono },
-+	{ "pt", &logo_raye_pt_mono, &logo_raye_pt_small_mono },
-+	{ "it", &logo_raye_it_mono, &logo_raye_it_small_mono },
++} slate_pictures[] __initconst = {
++	{ "en", &logo_linux_mono, &logo_slate_en_small_mono },
++	{ "fr", &logo_slate_fr_mono, &logo_slate_fr_small_mono },
++	{ "es", &logo_slate_es_mono, &logo_slate_es_small_mono },
++	{ "de", &logo_slate_de_mono, &logo_slate_de_small_mono },
++	{ "pt", &logo_slate_pt_mono, &logo_slate_pt_small_mono },
++	{ "it", &logo_slate_it_mono, &logo_slate_it_small_mono },
 +};
-+static unsigned int raye_picture_index __initdata;
++static unsigned int slate_picture_index __initdata;
 
 -static int drm_panic_setup_logo(void)
 +static int __init drm_panic_setup_lang(char *lang)
 +{
 +	unsigned int i;
 +
-+	raye_picture_index = 0;
-+	for (i = 0; i < ARRAY_SIZE(raye_pictures); i++) {
-+		if (!strcmp(lang, raye_pictures[i].lang)) {
-+			raye_picture_index = i;
++	slate_picture_index = 0;
++	for (i = 0; i < ARRAY_SIZE(slate_pictures); i++) {
++		if (!strcmp(lang, slate_pictures[i].lang)) {
++			slate_picture_index = i;
 +			break;
 +		}
 +	}
 +	return 1;
 +}
-+__setup("raye.lang=", drm_panic_setup_lang);
++__setup("slate.lang=", drm_panic_setup_lang);
 +#endif
 +
 +static int __init drm_panic_copy_logo(const struct linux_logo *logo,
@@ -128,11 +128,11 @@ index d6d3b8d..c8e8cb4 100644
 +static int __init drm_panic_setup_logo(void)
 +{
 +#ifdef CONFIG_LOGO_LINUX_MONO
-+	unsigned int i = raye_picture_index;
++	unsigned int i = slate_picture_index;
 +	int ret, small_ret;
 +
-+	ret = drm_panic_copy_logo(raye_pictures[i].large, &logo_mono);
-+	small_ret = drm_panic_copy_logo(raye_pictures[i].small, &logo_small);
++	ret = drm_panic_copy_logo(slate_pictures[i].large, &logo_mono);
++	small_ret = drm_panic_copy_logo(slate_pictures[i].small, &logo_small);
 +
 +	return ret ?: small_ret;
 +#else
@@ -152,7 +152,7 @@ index d6d3b8d..c8e8cb4 100644
  }
  
 -static void drm_panic_logo_rect(struct drm_rect *rect, const struct font_desc *font)
-+/* Raye: only the QR code screen still uses these two */
++/* Slate: only the QR code screen still uses these two */
 +static void __maybe_unused drm_panic_logo_rect(struct drm_rect *rect,
 +					      const struct font_desc *font)
  {
@@ -175,8 +175,8 @@ index d6d3b8d..c8e8cb4 100644
  				   fg_color);
  }
  
-+/* Raye: the help line and the stop code in the secondary text colour */
-+#define RAYE_PANIC_SECONDARY_COLOR 0xb9a8d6
++/* Slate: the help line and the stop code in the secondary text colour */
++#define SLATE_PANIC_SECONDARY_COLOR 0xaeb0b5
 +
 +static bool drm_panic_picture_fits(const struct drm_scanout_buffer *sb,
 +				   const struct linux_logo *picture,
@@ -204,7 +204,7 @@ index d6d3b8d..c8e8cb4 100644
 +	return font;
 +}
 +
-+/* Raye: centre @lines horizontally at height @y, cut at the screen bottom */
++/* Slate: centre @lines horizontally at height @y, cut at the screen bottom */
 +static unsigned int drm_panic_draw_lines(struct drm_scanout_buffer *sb,
 +					 const struct font_desc *font,
 +					 const struct drm_panic_line *lines,
@@ -234,7 +234,7 @@ index d6d3b8d..c8e8cb4 100644
 -	const struct font_desc *font = get_default_font(sb->width, sb->height, NULL, NULL);
 -	struct drm_rect r_screen, r_logo, r_msg;
 -	unsigned int msg_width, msg_height;
-+	u32 dim_color = drm_draw_color_from_xrgb8888(RAYE_PANIC_SECONDARY_COLOR,
++	u32 dim_color = drm_draw_color_from_xrgb8888(SLATE_PANIC_SECONDARY_COLOR,
 +						     sb->format->format);
 +	const struct font_desc *font = drm_panic_user_font(sb, false);
 +	const struct drm_panic_line *tail = panic_msg + PANIC_WORDS;
@@ -300,7 +300,7 @@ index d6d3b8d..c8e8cb4 100644
  	}
  }
  
-+/* Raye: the last line reads "Stop code: <panic description>" */
++/* Slate: the last line reads "Stop code: <panic description>" */
 +static char panic_stop_code[128];
 +
  static void drm_panic_set_description(const char *description)
@@ -332,7 +332,7 @@ index 0bab835..0aa1db9 100644
  bool fb_center_logo __read_mostly;
 -int fb_logo_count __read_mostly = -1;
 +/*
-+ * Raye: the logo is the crash screen picture, so none at start-up;
++ * Slate: the logo is the crash screen picture, so none at start-up;
 + * fbcon=logo-count:<n> still asks for it.
 + */
 +int fb_logo_count __read_mostly;
@@ -348,9 +348,9 @@ index 937b37d..72cd0fb 100644
  
  obj-$(CONFIG_LOGO)			+= logo.o
 -obj-$(CONFIG_LOGO_LINUX_MONO)		+= logo_linux_mono.o
-+raye_langs := fr es de pt it
-+obj-$(CONFIG_LOGO_LINUX_MONO)		+= logo_linux_mono.o logo_raye_en_small_mono.o
-+obj-$(CONFIG_LOGO_LINUX_MONO)		+= $(foreach lang,$(raye_langs),logo_raye_$(lang)_mono.o logo_raye_$(lang)_small_mono.o)
++slate_langs := fr es de pt it
++obj-$(CONFIG_LOGO_LINUX_MONO)		+= logo_linux_mono.o logo_slate_en_small_mono.o
++obj-$(CONFIG_LOGO_LINUX_MONO)		+= $(foreach lang,$(slate_langs),logo_slate_$(lang)_mono.o logo_slate_$(lang)_small_mono.o)
  obj-$(CONFIG_LOGO_LINUX_VGA16)		+= logo_linux_vga16.o
  obj-$(CONFIG_LOGO_LINUX_CLUT224)	+= logo_linux_clut224.o
  
@@ -358,7 +358,7 @@ index 937b37d..72cd0fb 100644
  $(obj)/logo_linux_mono.c: $(CONFIG_LOGO_LINUX_MONO_FILE) $(obj)/pnmtologo FORCE
  	$(call if_changed,logo,mono)
  
-+$(obj)/logo_raye_%_mono.c: $(src)/logo_raye_%_mono.pbm $(obj)/pnmtologo FORCE
++$(obj)/logo_slate_%_mono.c: $(src)/logo_slate_%_mono.pbm $(obj)/pnmtologo FORCE
 +	$(call if_changed,logo,mono)
 +
  $(obj)/logo_linux_vga16.c: $(CONFIG_LOGO_LINUX_VGA16_FILE) $(obj)/pnmtologo FORCE

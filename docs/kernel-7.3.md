@@ -30,7 +30,7 @@ export UPSTREAM_TARBALL="$PWD/linux-7.3.8.tar.xz"
 export UPSTREAM_SIGNATURE="$PWD/linux-7.3.8.tar.sign"
 export UPSTREAM_KEYRING="$PWD/kernel-stable.gpg"
 export BASE_CONFIG="$PWD/ubuntu.config"
-PREPARE_ONLY=1 CPU_TARGET=v3 TUNING=raye WORK="$PWD/work/v3" ./build.sh --upstream
+PREPARE_ONLY=1 CPU_TARGET=v3 TUNING=slate WORK="$PWD/work/v3" ./build.sh --upstream
 ```
 
 Preparation verifies both input hashes and the upstream signer, applies
@@ -44,9 +44,9 @@ Test builds should use a separate signing identity enrolled only on test devices
 - `EXTRA_CONFIG=upstream/kcfi.config` selects Clang kCFI for a security trial. Test prebuilt NVIDIA and other external modules against that exact kernel before enabling it in a release.
 - `PROFILE_MODE=autofdo-train` creates the training build. `propeller-train` takes `CLANG_AUTOFDO_PROFILE` and adds Propeller's instrumentation. `use` takes the AutoFDO file and optionally the two files named by `CLANG_PROPELLER_PROFILE_PREFIX`. Follow the upstream [AutoFDO](https://docs.kernel.org/dev-tools/autofdo.html) and [Propeller](https://docs.kernel.org/dev-tools/propeller.html) instructions. Record the source version, patch series, LLVM version, configuration and workload with each profile. Collect kernel profiles on a test machine using the corresponding training build.
 
-## The Raye series (upstream/series)
+## The Slate series (upstream/series)
 
-Every patch is Raye's or comes from its original author; none comes from
+Every patch is Slate's or comes from its original author; none comes from
 another distribution (`tests/test_provenance.py` refuses one that names
 CachyOS, XanMod, Bazzite, Nobara or Clear Linux as its source).
 
@@ -56,13 +56,13 @@ CachyOS, XanMod, Bazzite, Nobara or Clear Linux as its source).
 | `poc-selector.patch` POC Selector 3.0.2 | Masahito Suzuki (firelzrd/poc-selector); one topology.c hunk moved to 7.3.8 | `kernel.sched_poc_selector=0` |
 | `adios.patch` ADIOS 3.3.0r3, default on SSD/NVMe | Masahito Suzuki (firelzrd/adios), as published | `echo none > /sys/block/<dev>/queue/scheduler` |
 | `bbr3.patch` BBRv3, default congestion control | Google (github.com/google/bbr, bbr-v3-2026-09-16-01, 13 commits; one tcp.c context line moved) | `sysctl net.ipv4.tcp_congestion_control=cubic` |
-| `raye-desktop-defaults.patch` | Raye | each value is a sysctl, sysfs file or boot parameter (patch header) |
-| `v4l2loopback.patch` 0.15.4 | the v4l2loopback authors; Kconfig/Makefile lines Raye's | module not loaded unless used |
-| `steamdeck.patch` | Andrey Smirnov (Valve), Valve's kernel tree; Kconfig/Makefile lines Raye's | modules bind only on a Steam Deck |
-| `secure-boot-lockdown`, `module-signing-key`, `x86-64-v3`, `raye-headers-config` | Raye | - |
+| `slate-desktop-defaults.patch` | Slate | each value is a sysctl, sysfs file or boot parameter (patch header) |
+| `v4l2loopback.patch` 0.15.4 | the v4l2loopback authors; Kconfig/Makefile lines Slate's | module not loaded unless used |
+| `steamdeck.patch` | Andrey Smirnov (Valve), Valve's kernel tree; Kconfig/Makefile lines Slate's | modules bind only on a Steam Deck |
+| `secure-boot-lockdown`, `module-signing-key`, `x86-64-v3`, `slate-headers-config` | Slate | - |
 
 `TUNING=baseline` builds the same kernel without BORE, POC, ADIOS, BBRv3
-and the Raye defaults: the other half of an A/B measurement, never shipped.
+and the Slate defaults: the other half of an A/B measurement, never shipped.
 `CPU_TARGET=v3` packages refuse to install on a processor without the
 x86-64-v3 instructions (`tools/cpu-v3-check` in their preinst); the
 generic kernel runs on every x86-64 PC.
@@ -75,7 +75,7 @@ or module signing.
 
 Keep the firmware, GPU driver, OS image, Mesa, Proton and game settings
 fixed. Save the kernel release, `.config`, boot options and raw logs.
-Test the shipped Raye kernel, 7.3.8 baseline, each candidate, and
+Test the shipped Slate kernel, 7.3.8 baseline, each candidate, and
 CachyOS/XanMod kernels on the same hardware and comparable userspace.
 Alternate kernels over at least five runs per scenario. Include an AMD
 desktop, a hybrid Intel laptop and a generic CPU where available.

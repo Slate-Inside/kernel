@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # Checks the patches and the config fragment without building anything.
-# With RAYE_KERNEL_TREE (an unpatched source of the version build.sh
+# With SLATE_KERNEL_TREE (an unpatched source of the version build.sh
 # builds) it also checks that every patch still applies, in order: the
 # first thing to look at after an Ubuntu kernel update.
 #
 #   python3 -m pytest tests/test_patches.py
-#   RAYE_KERNEL_TREE=/path/to/linux python3 -m pytest tests/test_patches.py
+#   SLATE_KERNEL_TREE=/path/to/linux python3 -m pytest tests/test_patches.py
 
 import os
 import re
@@ -21,7 +21,7 @@ PATCHES = sorted(
     os.path.join(REPO, "patches", f)
     for f in os.listdir(os.path.join(REPO, "patches"))
     if f.endswith(".patch"))
-CONFIG = os.path.join(REPO, "config", "raye.config")
+CONFIG = os.path.join(REPO, "config", "slate.config")
 from conftest import HOW, kernel_tree
 
 TREE = kernel_tree()

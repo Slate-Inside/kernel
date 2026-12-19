@@ -20,7 +20,7 @@ DCP mask lists and field struct so they can be programmed.
 
 Signed-off-by: Harry Wentland <harry.wentland@amd.com>
 
-Raye: with 0007 alone, a DCE card (DCE 6 to 12: the Radeon HD 7000
+Slate: with 0007 alone, a DCE card (DCE 6 to 12: the Radeon HD 7000
 series up to Vega, Polaris included) takes RGBA8888 but shows it with
 the channels in the wrong order.
 

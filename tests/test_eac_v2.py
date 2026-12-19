@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Easy Anti-Cheat Linux v2 (docs/eac-v2.md): the kernel half of the
-# requirements is pinned in config/raye.config, checked by
+# requirements is pinned in config/slate.config, checked by
 # tools/eac-v2-check, and build.sh runs that check on every build.
 
 import os
@@ -12,7 +12,7 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 CHECK = os.path.join(REPO, "tools", "eac-v2-check")
-CONFIG = os.path.join(REPO, "config", "raye.config")
+CONFIG = os.path.join(REPO, "config", "slate.config")
 BUILD = os.path.join(REPO, "build.sh")
 
 # a .config that meets every requirement: Ubuntu 7.0's values
@@ -102,7 +102,7 @@ def test_build_runs_the_check_on_the_merged_config():
 
 def test_build_checks_the_image_signature():
     text = open(BUILD, encoding="utf-8").read()
-    assert 'sbverify --cert "$keys/raye-boot.pem"' in text
+    assert 'sbverify --cert "$keys/slate-boot.pem"' in text
 
 
 def test_conflicting_duplicate_entries_stop(tmp_path):

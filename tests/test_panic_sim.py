@@ -3,9 +3,9 @@
 # what lands on the screen. Needs a linux source tree of the version
 # build.sh builds (patched or not) and gcc:
 #
-#   RAYE_KERNEL_TREE=/path/to/linux python3 -m pytest tests/
+#   SLATE_KERNEL_TREE=/path/to/linux python3 -m pytest tests/
 #
-# Skipped without RAYE_KERNEL_TREE.
+# Skipped without SLATE_KERNEL_TREE.
 
 import os
 import shutil
@@ -21,9 +21,9 @@ RUN = os.path.join(HERE, "panic-sim", "run.sh")
 
 TREE = kernel_tree()
 
-BG = (0x2a, 0x10, 0x52)
-FG = (0xf3, 0xea, 0xff)
-DIM = (0xb9, 0xa8, 0xd6)
+BG = (0x1f, 0x20, 0x24)
+FG = (0xed, 0xee, 0xef)
+DIM = (0xae, 0xb0, 0xb5)
 
 pytestmark = pytest.mark.skipif(
     not TREE or not shutil.which("gcc"), reason=HOW + " (and gcc)")
@@ -51,9 +51,9 @@ def picture_rows(index, lang="en"):
 
 def draw(tmp_path, sizes, description=None, lang=None):
     env = dict(os.environ)
-    env.pop("RAYE_LANG", None)
+    env.pop("SLATE_LANG", None)
     if lang is not None:
-        env["RAYE_LANG"] = lang
+        env["SLATE_LANG"] = lang
     if description is not None:
         env["DESCRIPTION"] = description
     subprocess.run([RUN, TREE, str(tmp_path)] + sizes, check=True, env=env,

@@ -1,6 +1,6 @@
-# Raye kernel: what was measured
+# Slate kernel: what was measured
 
-Ubuntu's 7.0.0-42-generic against the same kernel with Raye's changes,
+Ubuntu's 7.0.0-42-generic against the same kernel with Slate's changes,
 November 2026. Each candidate came from the usual desktop kernel tweaks
 (scheduler, preemption, I/O, compiler flags, memory defaults); only the
 ones that are small enough to carry from one Ubuntu update to the next
@@ -14,8 +14,8 @@ read them as directions, not as figures to publish.
   the scheduler settings could be switched at run time
   (`/sys/kernel/debug/sched/base_slice_ns` and `preempt`). Rounds taken
   while another big build ran on the host were thrown away.
-- **the test VM**: the Raye beta image, 4 vCPU, Secure Boot on, encrypted
-  Btrfs, TPM. Ubuntu's kernel, then a Raye test kernel with all four
+- **the test VM**: the Slate beta image, 4 vCPU, Secure Boot on, encrypted
+  Btrfs, TPM. Ubuntu's kernel, then a Slate test kernel with all four
   candidates, signed with a test key enrolled through MokManager.
 - `tests/bench/frame.c`: a game-like loop, 4 ms of CPU work every
   16.7 ms (60 Hz); prints how long after the frame start the work was
@@ -32,7 +32,7 @@ read them as directions, not as figures to publish.
 
 ### Input devices close without waiting (patch 0002)
 
-| 300 open/close of an input device, the test VM | Ubuntu | Raye |
+| 300 open/close of an input device, the test VM | Ubuntu | Slate |
 |---|---|---|
 | total | 1377 ms | 0.8 ms |
 
@@ -54,7 +54,7 @@ Frame test in the bench guest, µs, two clean rounds each:
 | full preemption | 7457, 7563 | 8774, 8903 | 7794, 7773 | 14464, 14106 |
 | both | 8127, 8142 | 9114, 8744 | 8690, 8618 | 15900, 13143 |
 
-The test VM, Raye test kernel (0.7 ms slice and full preemption) against
+The test VM, Slate test kernel (0.7 ms slice and full preemption) against
 Ubuntu: p50 6600 → 8073 µs with 4 hogs, 7031 → 8557 µs with 8 hogs;
 p99 9617 → 9061 and 13061 → 13089 µs.
 
@@ -104,21 +104,21 @@ busy tasks as CPUs: the slow frames come down by 40 % and none miss
 EEVDF and both stay far under a frame. bpfland has the best median
 but costs three quarters more time in hackbench. Full preemption again
 does nothing for frames. So: EEVDF for the desktop, lavd while a game
-runs (raye-scx). lavd also attached and ran the same with
+runs (slate-scx). lavd also attached and ran the same with
 `lockdown=integrity`, the lockdown level Secure Boot puts the kernel in.
 
-The Raye kernel built on 7.0.0-43.43 against Ubuntu's, same guest, runs
+The Slate kernel built on 7.0.0-43.43 against Ubuntu's, same guest, runs
 interleaved (two rounds each), frame p99 at 2x: EEVDF 14439 against
 14821 µs, lavd 8324 against 8173 µs; hackbench 0.726 against 0.747 s.
 The same, as it should be: nothing in the scheduler differs. Boot to
-the login screen, `systemd-analyze`, kernel then user space: Raye 3.31
+the login screen, `systemd-analyze`, kernel then user space: Slate 3.31
 and 2.94 s, 3.32 and 2.88 s; Ubuntu 3.38 and 3.28, 3.33 and 3.17, 3.24
 and 3.16 s.
 
 ## Same either way
 
 - Boot, the test VM with Ubuntu's kernel: 11.9, 12.3, 13.1 s (kernel and
-  initrd with the TPM unlock 8.4–8.9 s, user space 3.6–4.1 s). The Raye
+  initrd with the TPM unlock 8.4–8.9 s, user space 3.6–4.1 s). The Slate
   kernel reaches the end of its own init in 1.49 s against 1.20 s
   (one boot each, inside the noise of this host); its first boot asks
   the disk password (see Secure Boot below), so its total is not
@@ -136,5 +136,5 @@ in MokManager (blue screen at the restart: Enroll MOK, Continue, Yes,
 the one-time password) it starts, lockdown stays in integrity mode, and
 every module loads, the disk encryption included. The first start asks
 the disk password once, because the TPM measures the certificate that
-checked the kernel. `raye-kernel-setup` handles the order (enrol first,
+checked the kernel. `slate-kernel-setup` handles the order (enrol first,
 install after) and the second TPM binding.

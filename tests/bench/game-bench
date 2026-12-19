@@ -1,15 +1,15 @@
 #!/bin/sh
 # Scheduler latency and frame pacing on this computer, for the kernel it
-# is running. Run it once on Ubuntu's kernel and once on the Raye kernel,
+# is running. Run it once on Ubuntu's kernel and once on the Slate kernel,
 # on mains power, in the same power mode, nothing else open:
 #
 #   sudo apt install rt-tests stress-ng gcc
 #   sudo ./game-bench                 # 3 rounds, about 25 minutes
 #   sudo ./game-bench --rounds 1      # about 8 minutes
-#   ./summary.py ~/raye-bench/*/      # the numbers
+#   ./summary.py ~/slate-bench/*/      # the numbers
 #
-# Each run goes in ~/raye-bench/<kernel>-<date>/. With scx_lavd installed
-# (raye-scx), every round is done twice: the kernel's own scheduler, then
+# Each run goes in ~/slate-bench/<kernel>-<date>/. With scx_lavd installed
+# (slate-scx), every round is done twice: the kernel's own scheduler, then
 # lavd, which is what game mode uses.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -27,7 +27,7 @@ done
 
 user=${SUDO_USER:-root}
 home=$(getent passwd "$user" | cut -d: -f6)
-out=$home/raye-bench/$(uname -r)-$(date +%Y%m%d-%H%M)
+out=$home/slate-bench/$(uname -r)-$(date +%Y%m%d-%H%M)
 mkdir -p "$out"
 
 # FRAME=<built frame.c> when this computer has no compiler

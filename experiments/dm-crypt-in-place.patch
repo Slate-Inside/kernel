@@ -17,7 +17,7 @@ mapping, as cryptsetup's --perf-no_read_workqueue and
 +	 * Encrypt and decrypt in the context that submits or completes the
 +	 * bio instead of going through the kcryptd queues first: the crypto
 +	 * API is asynchronous already, so the extra queueing only adds
-+	 * latency. Raye defaults to it; dm-crypt's optional arguments still
++	 * latency. Slate defaults to it; dm-crypt's optional arguments still
 +	 * accept the flags, they just cannot turn them off.
 +	 */
 +	set_bit(DM_CRYPT_NO_READ_WORKQUEUE, &cc->flags);

@@ -20,27 +20,27 @@ case $cpu_target in
     v3|generic) ;;
     *) die "CPU_TARGET must be v3 or generic" ;;
 esac
-# the package names end in -raye like the 7.0 ones, so the metapackages,
-# raye-kernel-setup and the NVIDIA builder take them: 7.3.8-r1-raye (any
-# x86-64 PC) and 7.3.8-r1v3-raye (x86-64-v3 processors)
-flavour=raye
+# the package names end in -slate like the 7.0 ones, so the metapackages,
+# slate-kernel-setup and the NVIDIA builder take them: 7.3.8-r1-slate (any
+# x86-64 PC) and 7.3.8-r1v3-slate (x86-64-v3 processors)
+flavour=slate
 rev=${REV:-1}
 patches=$(while IFS= read -r patch_file; do
     printf '%s\n' "$here/upstream/$patch_file"
 done < "$here/upstream/series")
-case ${TUNING:-raye} in
-    raye)
+case ${TUNING:-slate} in
+    slate)
         extra_config="$extra_config $here/upstream/sauce.config" ;;
     baseline)
-        # the same kernel without the Raye scheduler, I/O, TCP and default
+        # the same kernel without the Slate scheduler, I/O, TCP and default
         # changes: the other half of an A/B measurement, never shipped
         patches=$(printf '%s\n' "$patches" | grep -v -e /bore.patch -e /adios.patch \
-            -e /poc-selector.patch -e /bbr3.patch -e /raye-desktop-defaults.patch)
-        flavour=rayebase ;;
-    *) die "TUNING must be raye or baseline" ;;
+            -e /poc-selector.patch -e /bbr3.patch -e /slate-desktop-defaults.patch)
+        flavour=slatebase ;;
+    *) die "TUNING must be slate or baseline" ;;
 esac
 patches=$(printf '%s\n' "$patches"; [ -z "$extra_patches" ] || printf '%s\n' "$extra_patches")
-extra_config="$extra_config $here/upstream/raye.config $here/upstream/$cpu_target.config"
+extra_config="$extra_config $here/upstream/slate.config $here/upstream/$cpu_target.config"
 case $cpu_target in
     v3) localversion=-r${rev}v3-$flavour ;;
     *) localversion=-r$rev-$flavour ;;

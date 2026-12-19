@@ -129,7 +129,7 @@ def test_generated_pictures_are_current(tmp_path, capsys):
 
     assert crash.main(["--check"]) == 0
 
-    out = tmp_path / "raye-crash.pbm"
+    out = tmp_path / "slate-crash.pbm"
     for sizes in PICTURES.values():
         for picture in sizes:
             (tmp_path / picture.name).write_bytes(picture.read_bytes())

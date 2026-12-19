@@ -1,7 +1,7 @@
 # V1: the patches taken from CachyOS and XanMod
 
 The V1 kernel is still Ubuntu's (7.0.0-44.44, the newest in resolute on
-2026-11-25) with Ubuntu's configuration. On top of the Raye patches
+2026-11-25) with Ubuntu's configuration. On top of the Slate patches
 (crash screen, evdev, packaging, RGBA8888, quiet EFI stub) it carries
 BORE and a short list of desktop changes taken from CachyOS and XanMod.
 Each one applies to Ubuntu's tree with `patch --fuzz=0 --forward`, the
@@ -31,7 +31,7 @@ replaces all of it while a game runs.
 | `0013` no proactive compaction | CachyOS 360610559d54 (Sultan Alsawaf) | `vm.compaction_proactiveness` 20 -> 0 |
 | `0014` no watermark boosting | CachyOS c21d3834d324 (Sultan Alsawaf) | `vm.watermark_boost_factor` 15000 -> 0 |
 | `0015` THP defrag defer+madvise | CachyOS 99c7d3b3ffc8 | `transparent_hugepage/defrag` madvise -> defer+madvise |
-| `0016` MGLRU protects the last 100 ms | CachyOS 98978ed26646 (Eric Naim) | `lru_gen/min_ttl_ms` 0 -> 100 from the first instant; raye-base's `raye-mglru.conf` then sets 1000 on an installed Raye (measured in a VM: 1000) |
+| `0016` MGLRU protects the last 100 ms | CachyOS 98978ed26646 (Eric Naim) | `lru_gen/min_ttl_ms` 0 -> 100 from the first instant; slate-base's `slate-mglru.conf` then sets 1000 on an installed Slate (measured in a VM: 1000) |
 | `0017` no bus master check on AMD | CachyOS 352361a1cc01 + 6febf5851693 (Sultan Alsawaf, Eric Naim) | AMD idle power, as `processor.bm_check_disable=1` |
 | `0018` v4l2loopback in the tree | CachyOS 93ff52708be5 (Peter Jung; v4l2loopback by its authors) | OBS virtual camera, signed with the kernel |
 
@@ -44,10 +44,10 @@ parameter sets back, without a rebuild:
     echo 1 > /sys/block/sda/queue/rq_affinity
 
 The three block patches were `experiments/` until V1. `0010` acts on
-every disk; `0011` and `0012` only where mq-deadline runs, which on Raye
-means SATA SSDs (NVMe keeps `none`, and raye-base's `60-raye-iosched.rules`
+every disk; `0011` and `0012` only where mq-deadline runs, which on Slate
+means SATA SSDs (NVMe keeps `none`, and slate-base's `60-slate-iosched.rules`
 gives hard disks bfq). The CachyOS ones are written without CachyOS's
-`CONFIG_CACHY` switch: Raye has no such option, the change is simply the
+`CONFIG_CACHY` switch: Slate has no such option, the change is simply the
 new default.
 
 `0018` is the one that is not a default. v4l2loopback as Ubuntu ships it
@@ -59,17 +59,17 @@ Linux v2 refuses any enrolled key it does not know (`eac-v2.md`).
 
 | | Why |
 |---|---|
-| BBRv3 | CachyOS and XanMod both carry it, ~1700 lines; Raye sets BBR (v1) by sysctl, and v3 is not upstream |
+| BBRv3 | CachyOS and XanMod both carry it, ~1700 lines; Slate sets BBR (v1) by sysctl, and v3 is not upstream |
 | ADIOS I/O scheduler (2000 lines) | a third I/O scheduler to carry for no measured gain over none/mq-deadline/bfq |
 | ACS override | breaks IOMMU isolation, and EAC v2 relies on the IOMMU |
 | -O3, x86-64-v3/Zen 4 `-march`, Polly, machine pipeliner | leave the binary Ubuntu validated; v3 does not start on old CPUs |
-| Disable split lock mitigation | already done by raye-base's sysctl (`kernel.split_lock_mitigate = 0`) |
-| Disable swap-in readahead | already done by raye-base's sysctl (`vm.page-cluster = 0`) |
-| `vm.swappiness` 100 | raye-base sets 150 for zram |
+| Disable split lock mitigation | already done by slate-base's sysctl (`kernel.split_lock_mitigate = 0`) |
+| Disable swap-in readahead | already done by slate-base's sysctl (`vm.page-cluster = 0`) |
+| `vm.swappiness` 100 | slate-base sets 150 for zram |
 | accept() in LIFO order, CLONE_NEWUSER sysctl, evdev call_rcu, ata before graphics | server feature / already in Ubuntu / already `0002` |
 | rwsem spin faster | CachyOS reverted it themselves |
 | blk-wbt 2 ms | harms hard disks (`xanmod.md`) |
-| VHBA, handheld, MSI Claw, Steam Deck, Lenovo WMI | hardware enablement for devices Raye does not target yet |
+| VHBA, handheld, MSI Claw, Steam Deck, Lenovo WMI | hardware enablement for devices Slate does not target yet |
 | amdgpu ignore_min_pcap, intel_pstate "enable" | parameters nobody sets by default |
 | HZ options, PREEMPT_RT, timer slack | Ubuntu's 1000 Hz and lazy preemption were measured (`bench.md`) |
 

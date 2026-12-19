@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Raye's first rule: no code, config or patch taken from another
-# distribution. Every patch of the 7.3 series either is Raye's or comes
+# Slate's first rule: no code, config or patch taken from another
+# distribution. Every patch of the 7.3 series either is Slate's or comes
 # from its original author; none may name a distribution as its source.
 
 import os

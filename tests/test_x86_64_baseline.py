@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Old PCs: the Raye kernel is built for the plain x86-64 baseline (level 1,
+# Old PCs: the Slate kernel is built for the plain x86-64 baseline (level 1,
 # a Core 2 Duo or an Athlon 64 included). tools/x86-64-baseline-check
 # refuses a .config that asks the compiler for more, build.sh runs it on
 # every build, and neither the fragment, the build nor a patch adds -march.
@@ -14,10 +14,10 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 CHECK = os.path.join(REPO, "tools", "x86-64-baseline-check")
-CONFIG = os.path.join(REPO, "config", "raye.config")
+CONFIG = os.path.join(REPO, "config", "slate.config")
 BUILD = os.path.join(REPO, "build.sh")
 
-# what the V1 kernel's /boot/config says (7.0.14-44r4-raye, measured)
+# what the V1 kernel's /boot/config says (7.0.14-44r4-slate, measured)
 GOOD = """\
 CONFIG_64BIT=y
 CONFIG_X86_64=y

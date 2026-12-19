@@ -15,8 +15,8 @@
 
 #define CONFIG_LOGO 1
 #define CONFIG_LOGO_LINUX_MONO 1
-#define CONFIG_DRM_PANIC_FOREGROUND_COLOR 0xf3eaff
-#define CONFIG_DRM_PANIC_BACKGROUND_COLOR 0x2a1052
+#define CONFIG_DRM_PANIC_FOREGROUND_COLOR 0xedeeef
+#define CONFIG_DRM_PANIC_BACKGROUND_COLOR 0x1f2024
 
 #include "drm_panic_cut.c"
 
@@ -83,7 +83,7 @@ int main(int argc, char **argv)
 	};
 	struct drm_scanout_buffer sb = { .format = &xrgb, .set_pixel = put };
 	const char *description = "sysrq triggered crash\n";
-	char *lang = getenv("RAYE_LANG");
+	char *lang = getenv("SLATE_LANG");
 	bool with_logo = argc <= 4 || strcmp(argv[4], "nologo");
 	size_t i, n;
 	FILE *f;

@@ -21,7 +21,7 @@
 #                  trimmed to fit: see docs/xanmod-lts.md for each one
 #
 # `applique` says the text goes in. It does not say the kernel builds,
-# and it does not say Raye wants the patch -- most of these are refused for
+# and it does not say Slate wants the patch -- most of these are refused for
 # reasons that have nothing to do with applying. docs/xanmod.md decides.
 #
 applique|XANMOD: x86/build: Add more CFLAGS optimizations

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Builds NVIDIA's kernel modules for the Raye kernel and signs them with
-# the Raye module key, as one package:
+# Builds NVIDIA's kernel modules for the Slate kernel and signs them with
+# the Slate module key, as one package:
 #
-#   linux-modules-nvidia-<branch>-<kernel release>_<driver version>+raye<N>_amd64.deb
+#   linux-modules-nvidia-<branch>-<kernel release>_<driver version>+slate<N>_amd64.deb
 #
 # Ubuntu's prebuilt NVIDIA modules are linked and signed for Ubuntu's own
 # kernel and never load on this one; a DKMS build on the computer would
@@ -11,18 +11,18 @@
 # does not know. These are built here, with the compiler the kernel was
 # built with, and signed like every other module of the kernel.
 #
-#   KEYS=<folder with raye-mok.key/.pem> nvidia/build-nvidia-modules.sh \
+#   KEYS=<folder with slate-mok.key/.pem> nvidia/build-nvidia-modules.sh \
 #       <linux-headers-<rel>.deb> <nvidia-kernel-source-<branch>.deb> <out dir>
 #
 # Runs as root (or not) in a resolute system with clang-<n> and lld-<n>
 # installed, n being the Clang the kernel was built with (read from the
 # headers). Nothing is installed: both packages are unpacked in WORK.
-# raye-kernel-setup finds the result by its name next to the kernel.
+# slate-kernel-setup finds the result by its name next to the kernel.
 set -eu
 headers=${1:?"usage: build-nvidia-modules.sh <headers.deb> <nvidia-kernel-source.deb> <out>"}
 source_deb=${2:?"nvidia-kernel-source-<branch> .deb"}
 out=${3:?"output folder"}
-keys=${KEYS:?"KEYS: folder with raye-mok.key and raye-mok.pem"}
+keys=${KEYS:?"KEYS: folder with slate-mok.key and slate-mok.pem"}
 rev=${NV_REV:-1}
 jobs=${JOBS:-$(nproc)}
 work=${WORK:-$(mktemp -d)}
@@ -30,7 +30,7 @@ work=${WORK:-$(mktemp -d)}
 die() { echo "build-nvidia-modules.sh: $*" >&2; exit 1; }
 say() { printf '\033[1;35m==>\033[0m %s\n' "$*"; }
 
-[ -r "$keys/raye-mok.key" ] && [ -r "$keys/raye-mok.pem" ] || die "missing raye-mok.key/.pem in $keys"
+[ -r "$keys/slate-mok.key" ] && [ -r "$keys/slate-mok.pem" ] || die "missing slate-mok.key/.pem in $keys"
 pkg=$(dpkg-deb -f "$source_deb" Package)
 case $pkg in
     nvidia-kernel-source-*) branch=${pkg#nvidia-kernel-source-} ;;
@@ -43,8 +43,8 @@ major=${upstream%%.*}          # 580
 mkdir -p "$work/h" "$work/s" "$out"
 dpkg-deb -x "$headers" "$work/h"
 dpkg-deb -x "$source_deb" "$work/s"
-hdr=$(ls -d "$work"/h/usr/src/linux-headers-*-raye 2>/dev/null | head -n 1)
-[ -n "$hdr" ] && [ -f "$hdr/.config" ] || die "$headers holds no Raye kernel headers with a .config"
+hdr=$(ls -d "$work"/h/usr/src/linux-headers-*-slate 2>/dev/null | head -n 1)
+[ -n "$hdr" ] && [ -f "$hdr/.config" ] || die "$headers holds no Slate kernel headers with a .config"
 rel=${hdr##*/linux-headers-}
 src=$work/s/usr/src/nvidia-$upstream
 [ -f "$src/Makefile" ] || die "no NVIDIA sources in $source_deb"
@@ -57,7 +57,7 @@ say "NVIDIA $upstream ($branch) for $rel, Clang $clang"
 make -s -C "$src" -j"$jobs" SYSSRC="$hdr" SYSOUT="$hdr" KERNEL_UNAME="$rel" \
     LLVM="-$clang" CC="clang-$clang" LD="ld.lld-$clang" modules
 
-say "Signing with the Raye module key"
+say "Signing with the Slate module key"
 signer=$work/sign-file
 # the headers ship the kernel's sign-file; build it from its source if not
 if [ -x "$hdr/scripts/sign-file" ]; then
@@ -65,9 +65,9 @@ if [ -x "$hdr/scripts/sign-file" ]; then
 else
     cc -o "$signer" "$hdr/scripts/sign-file.c" -lcrypto
 fi
-cat "$keys/raye-mok.key" "$keys/raye-mok.pem" > "$work/signing.pem"
+cat "$keys/slate-mok.key" "$keys/slate-mok.pem" > "$work/signing.pem"
 chmod 600 "$work/signing.pem"
-openssl x509 -in "$keys/raye-mok.pem" -outform DER -out "$work/signing.x509"
+openssl x509 -in "$keys/slate-mok.pem" -outform DER -out "$work/signing.x509"
 pkgname=linux-modules-nvidia-$branch-$rel
 root=$work/pkg
 dest=$root/lib/modules/$rel/kernel/nvidia-$branch
@@ -85,16 +85,16 @@ find "$dest" -name '*.ko' -print0 | xargs -0 zstd -q -19 --rm
 
 cat > "$root/DEBIAN/control" <<CTL
 Package: $pkgname
-Version: $nvver+raye$rev
+Version: $nvver+slate$rev
 Architecture: amd64
 Section: kernel
 Priority: optional
-Maintainer: Raye Linux <contact@rayelinux.com>
+Maintainer: SlateOS <contact@slateos.invalid>
 Depends: linux-image-$rel, nvidia-kernel-common-$major (>= $upstream)
 Provides: nvidia-dkms-$branch (= $nvver), nvidia-prebuilt-kernel
-Description: NVIDIA $upstream kernel modules for the Raye kernel $rel
- NVIDIA's $branch kernel modules built for the Raye kernel $rel and
- signed with the Raye module key, so they load with Secure Boot on and
+Description: NVIDIA $upstream kernel modules for the Slate kernel $rel
+ NVIDIA's $branch kernel modules built for the Slate kernel $rel and
+ signed with the Slate module key, so they load with Secure Boot on and
  no key of the computer's own has to be enrolled.
 CTL
 for s in postinst postrm; do
@@ -102,6 +102,6 @@ for s in postinst postrm; do
     chmod 755 "$root/DEBIAN/$s"
 done
 (cd "$root" && find . -path ./DEBIAN -prune -o -type f -printf '%P\0' | sort -z | xargs -0 md5sum) > "$root/DEBIAN/md5sums"
-deb=$out/${pkgname}_$nvver+raye${rev}_amd64.deb
+deb=$out/${pkgname}_$nvver+slate${rev}_amd64.deb
 dpkg-deb --root-owner-group -b "$root" "$deb" >/dev/null
 say "Done: $deb ($n modules)"

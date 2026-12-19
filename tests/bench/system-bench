@@ -10,18 +10,18 @@
 #
 # Same rules as game-bench: mains power, same power mode, same disk fill
 # and temperature, kernels alternated (A B A B ...), five runs each.
-# Output: ~/raye-bench/<kernel>-<date>-system/.
+# Output: ~/slate-bench/<kernel>-<date>-system/.
 set -eu
 [ "$(id -u)" = 0 ] || { echo "run it with sudo" >&2; exit 1; }
 user=${SUDO_USER:-root}
 home=$(getent passwd "$user" | cut -d: -f6)
-out=$home/raye-bench/$(uname -r)-$(date +%Y%m%d-%H%M)-system
+out=$home/slate-bench/$(uname -r)-$(date +%Y%m%d-%H%M)-system
 mkdir -p "$out"
 uname -r > "$out/kernel.txt"; cat /proc/cmdline >> "$out/kernel.txt"
 sysctl net.ipv4.tcp_congestion_control net.core.default_qdisc >> "$out/kernel.txt" 2>&1 || true
 
 disk() {
-    dir=$1; f=$dir/raye-bench.fio
+    dir=$1; f=$dir/slate-bench.fio
     dev=$(df --output=source "$dir" | tail -1)
     echo "device $dev, scheduler $(cat /sys/block/"$(lsblk -no pkname "$dev" | head -1)"/queue/scheduler 2>/dev/null)" > "$out/disk.txt"
     for job in "randread 4k 1" "randread 4k 32" "randrw 4k 32" "read 1M 8" "write 1M 8"; do

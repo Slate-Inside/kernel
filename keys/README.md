@@ -1,12 +1,12 @@
-# Raye Linux signing certificates
+# SlateOS signing certificates
 
-Public certificates only (RSA 4096, valid 2026-11-22 to 2036-11-22). The private keys never leave Raye's build host.
+Public certificates only (RSA 4096, valid 2026-12-19 to 2036-12-19). The private keys are in private-keys/ next to the repositories and must never be committed.
 
 | File | Certificate | Signs | SHA-256 fingerprint |
 |---|---|---|---|
-| `raye-boot.der` / `.pem` | Raye Linux Secure Boot Signing 2026 | the Raye kernel (enrolled once as a MOK) | `C8:7E:9B:1A:EF:9C:0C:BC:A7:B6:AD:50:F0:1B:7F:1C:86:70:CA:5E:D0:13:74:2F:CB:C8:85:71:03:9E:49:90` |
-| `raye-mok.der` / `.pem` | Raye Linux Kernel Module Signing 2026 | every kernel module, NVIDIA's included (built into the kernel) | `C7:DC:B2:C9:31:3D:14:A5:54:16:11:37:57:80:F2:59:35:F3:B2:77:8A:79:4F:97:05:95:17:2C:37:80:19:07` |
+| `slate-boot.der` / `.pem` | SlateOS Secure Boot Signing 2026 | the Slate kernel (enrolled once as a MOK) | `2B:7E:19:90:D3:1A:C6:08:56:B9:3C:5F:09:1F:F0:24:6D:4C:99:2F:FC:7F:05:3C:12:FF:AB:83:18:C0:DF:9E` |
+| `slate-mok.der` / `.pem` | SlateOS Kernel Module Signing 2026 | every kernel module, NVIDIA's included (built into the kernel) | `49:83:5E:24:05:E9:14:05:28:95:43:D5:EF:9A:95:8A:8C:53:21:D8:D1:02:37:94:8C:67:B1:6D:78:D2:E6:CA` |
 
-Check a file: `openssl x509 -inform DER -in raye-boot.der -noout -fingerprint -sha256`
+Check a file: `openssl x509 -inform DER -in slate-boot.der -noout -fingerprint -sha256`
 
-Also published at https://dl.rayelinux.com/keys/
+Also published at https://dl.slateos.invalid/keys/

@@ -5,10 +5,10 @@ configuration step: a requirement that went missing stops the build.
 
     tools/eac-v2-check path/to/.config
 
-Exit 0 when every Raye build-policy requirement holds, 1 otherwise (each one missing is
+Exit 0 when every Slate build-policy requirement holds, 1 otherwise (each one missing is
 named on stderr). The boot line half (lockdown=integrity, kexec off,
-IOMMU without passthrough) is raye-base's and is checked on the running
-computer by raye-eac-status.
+IOMMU without passthrough) is slate-base's and is checked on the running
+computer by slate-eac-status.
 """
 import re
 import sys
@@ -109,7 +109,7 @@ def main(argv):
     for p in found:
         print(f"eac-v2-check: {p}", file=sys.stderr)
     if not found:
-        print("eac-v2-check: the kernel .config passes the Raye build-policy checks")
+        print("eac-v2-check: the kernel .config passes the Slate build-policy checks")
     return 1 if found else 0
 
 

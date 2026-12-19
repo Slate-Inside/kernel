@@ -1,5 +1,5 @@
 #!/bin/sh
-# Draws the Raye crash screen without crashing anything: builds the
+# Draws the Slate crash screen without crashing anything: builds the
 # drawing half of the patched drm_panic.c as a normal program (with the
 # kernel's own fonts and logo tool) and writes the screen as a picture
 # for each size.
@@ -7,9 +7,9 @@
 #   tests/panic-sim/run.sh <kernel tree> <out dir> [WxH[:nologo] ...]
 #
 # The kernel tree is a linux source, patched by build.sh or not (the
-# Raye patch is then applied to a copy). Needs gcc with ASan/UBSan.
+# Slate patch is then applied to a copy). Needs gcc with ASan/UBSan.
 # Writes <out dir>/<W>x<H>[-nologo].ppm. DESCRIPTION sets the panic
-# description (default "sysrq triggered crash"). RAYE_LANG sets raye.lang.
+# description (default "sysrq triggered crash"). SLATE_LANG sets slate.lang.
 
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -20,8 +20,8 @@ shift 2
 [ $# -gt 0 ] || set -- 1024x768 1280x800 1920x1080 800x600 640x480 1920x1080:nologo
 
 description=${DESCRIPTION:-sysrq triggered crash}
-patchfile=$repo/patches/0001-drm-panic-raye-crash-screen.patch
-picture=$repo/assets/raye-crash.pbm
+patchfile=$repo/patches/0001-drm-panic-slate-crash-screen.patch
+picture=$repo/assets/slate-crash.pbm
 mkdir -p "$out"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
@@ -46,7 +46,7 @@ awk '/^static char panic_stop_code/ { f = 1 } f { print }
     "$src/drivers/gpu/drm/drm_panic.c" >> "$b/drm_panic_cut.c"
 grep -q 'draw_panic_screen_user' "$b/drm_panic_cut.c" &&
     grep -q 'Stop code: ' "$b/drm_panic_cut.c" ||
-    { echo "run.sh: drm_panic.c does not look like the Raye one" >&2; exit 1; }
+    { echo "run.sh: drm_panic.c does not look like the Slate one" >&2; exit 1; }
 
 # every kernel header it includes is the stub, except the three read as they are
 grep -hoE '^#include <[^>]+>' "$b/drm_panic_cut.c" | sed 's/^#include <//; s/>$//' |
@@ -64,13 +64,13 @@ cp "$tree/lib/fonts/font_8x16.c" "$tree/lib/fonts/font_ter16x32.c" "$b/"
 gcc -O1 -o "$b/pnmtologo" "$tree/drivers/video/logo/pnmtologo.c"
 "$b/pnmtologo" -t mono -n logo_linux_mono -o "$b/logo_linux_mono.c" "$picture"
 for lang in en fr es de pt it; do
-    base=$repo/assets/raye-crash
+    base=$repo/assets/slate-crash
     if [ "$lang" != en ]; then
         base=$base-$lang
-        name=logo_raye_${lang}_mono
+        name=logo_slate_${lang}_mono
         "$b/pnmtologo" -t mono -n "$name" -o "$b/$name.c" "$base.pbm"
     fi
-    name=logo_raye_${lang}_small_mono
+    name=logo_slate_${lang}_small_mono
     "$b/pnmtologo" -t mono -n "$name" -o "$b/$name.c" "$base-small.pbm"
 done
 
@@ -79,7 +79,7 @@ cflags="-std=gnu11 -funsigned-char -O1 -g -Wall -Wno-unused-function
         -fsanitize=address,undefined -fno-sanitize-recover=all -I$b/inc -I$b"
 # shellcheck disable=SC2086
 gcc $cflags -o "$b/sim" "$here/sim.c" "$b/font_8x16.c" "$b/font_ter16x32.c" \
-    "$b/logo_linux_mono.c" "$b"/logo_raye_*.c
+    "$b/logo_linux_mono.c" "$b"/logo_slate_*.c
 
 for size in "$@"; do
     wh=${size%%:*}

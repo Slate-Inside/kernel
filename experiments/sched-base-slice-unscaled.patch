@@ -16,7 +16,7 @@ The value can still be changed at run time in
   *   SCHED_TUNABLESCALING_LINEAR - scaled linear, *ncpus
   *
 - * (default SCHED_TUNABLESCALING_LOG = *(1+ilog(ncpus))
-+ * Raye keeps the base slice at 0.70 msec whatever the number of CPUs:
++ * Slate keeps the base slice at 0.70 msec whatever the number of CPUs:
 + * scaled, an 8-thread laptop gets 2.8 msec, and a task that wakes up
 + * behind a busy one (the compositor behind a build) waits that long.
   */

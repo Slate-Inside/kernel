@@ -6,10 +6,10 @@
 #   ./fetch-sources.sh 7.0.0-42.42            fetch them at that Ubuntu tag
 #   ./fetch-sources.sh --from /path/to/linux  copy them from a tree you have
 #   ./fetch-sources.sh --into DIR             where to put them
-#                                             (default ~/.cache/raye/kernel-src)
+#                                             (default ~/.cache/slate/kernel-src)
 #
 # Then:
-#   RAYE_KERNEL_TREE=<dir> python3 -m pytest tests/
+#   SLATE_KERNEL_TREE=<dir> python3 -m pytest tests/
 #
 # Why this exists. Nine tests here read the kernel source, and their
 # gate asked for "a linux source" -- a 1.5 GB tree, a 230 MB download and
@@ -34,9 +34,9 @@ from=
 # read /srv run as uid 1000. The desktop repo has a test that fails on
 # anything landing in work/ for exactly this reason.
 cache=${XDG_CACHE_HOME:-${HOME:+$HOME/.cache}}
-into=${cache:-/var/tmp/raye-src}/raye/kernel-src
+into=${cache:-/var/tmp/slate-src}/slate/kernel-src
 version=
-GIT=${RAYE_KERNEL_GIT:-https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/resolute/plain}
+GIT=${SLATE_KERNEL_GIT:-https://git.launchpad.net/~ubuntu-kernel/ubuntu/+source/linux/+git/resolute/plain}
 
 die() { echo "$0: $*" >&2; exit 1; }
 say() { printf '==> %s\n' "$*"; }
@@ -58,12 +58,12 @@ list() { wanted_files | sed 's/[[:space:]]*$//' | sort -u; }
 while [ $# -gt 0 ]; do
     case $1 in
     --list) list; exit 0 ;;
-    # For iso/tools/raye-tests: exit 0 when the files are there, and
+    # For iso/tools/slate-tests: exit 0 when the files are there, and
     # otherwise say in ONE line what to run. The launcher lifts that line
     # into its report, so the remedy comes from the side that knows it
     # instead of being typed into the suite table and left to go stale.
     --have)
-        if [ -f "${into}/.raye-kernel-source" ]; then
+        if [ -f "${into}/.slate-kernel-source" ]; then
             exit 0
         fi
         echo "nine tests read the kernel source: kernel/fetch-sources.sh" \
@@ -85,7 +85,7 @@ done
 if [ -n "$version" ]; then stamp_want=Ubuntu-$version; else stamp_want=from:$from; fi
 mkdir -p "$into"
 into=$(cd "$into" && pwd)
-stamp=$into/.raye-kernel-source
+stamp=$into/.slate-kernel-source
 
 # A tree fetched for ANOTHER version is the one trap that matters here:
 # the patches would apply, or not, against the wrong kernel, and the run
@@ -117,7 +117,7 @@ else
              -o "$into/$f" "$GIT/$f?h=Ubuntu-$version" ||
             die "cannot fetch $f at tag Ubuntu-$version.
     Is that the version build.sh builds? $GIT
-    (RAYE_KERNEL_GIT points elsewhere; --from uses a tree you have.)"
+    (SLATE_KERNEL_GIT points elsewhere; --from uses a tree you have.)"
         [ -s "$into/$f" ] || die "$f came back empty"
         printf '    %s\n' "$f"
     done
@@ -129,5 +129,5 @@ cat <<MSG
 
 $(printf '%s\n' "$files" | wc -l) files in $into ($stamp_want). Now:
 
-    RAYE_KERNEL_TREE=$into python3 -m pytest tests/
+    SLATE_KERNEL_TREE=$into python3 -m pytest tests/
 MSG

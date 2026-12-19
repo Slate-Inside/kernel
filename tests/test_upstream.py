@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 UPSTREAM = ROOT / "upstream"
-SOURCE = os.environ.get("RAYE_UPSTREAM_TREE")
+SOURCE = os.environ.get("SLATE_UPSTREAM_TREE")
 PATCH_HEADER = re.compile(r"^--- a/(\S+)", re.MULTILINE)
 
 
@@ -34,10 +34,10 @@ def test_generic_guard_rejects_the_v3_config(tmp_path):
     result = subprocess.run([ROOT / "tools/x86-64-baseline-check", cfg],
                             text=True, capture_output=True)
     assert result.returncode == 1
-    assert "CONFIG_RAYE_X86_64_V3" in result.stderr
+    assert "CONFIG_SLATE_X86_64_V3" in result.stderr
 
 
-@pytest.mark.skipif(not SOURCE, reason="set RAYE_UPSTREAM_TREE to pristine Linux 7.3.8")
+@pytest.mark.skipif(not SOURCE, reason="set SLATE_UPSTREAM_TREE to pristine Linux 7.3.8")
 @pytest.mark.parametrize("additional", [
     (),
     ("fair-default-slice.patch", "poc-selector.patch", "adios.patch"),

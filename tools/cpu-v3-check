@@ -11,10 +11,10 @@ if [ $# -eq 1 ]; then
     f=$1
     body=$(sed -n '/^# --- check ---$/,$p' "$0")
     { head -n 1 "$f"
-      printf '%s\n' '# Raye: an x86-64-v3 kernel refuses an older processor' \
+      printf '%s\n' '# Slate: an x86-64-v3 kernel refuses an older processor' \
           'if [ "$1" = install ] || [ "$1" = upgrade ]; then' \
           '    if ! ( set -- ; ' "$body" ' ); then' \
-          '        echo "This kernel needs an x86-64-v3 processor; keep the Raye kernel without v3." >&2' \
+          '        echo "This kernel needs an x86-64-v3 processor; keep the Slate kernel without v3." >&2' \
           '        exit 1' '    fi' 'fi'
       tail -n +2 "$f"; } > "$f.new" && mv "$f.new" "$f" && chmod 755 "$f"
     exit $?

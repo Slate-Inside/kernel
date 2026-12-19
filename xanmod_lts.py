@@ -2,9 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0-only
 """The XanMod LTS tracker: select the series, and refuse rather than degrade.
 
-Raye's kernel stays Ubuntu's -- `build.sh` keeps fetching
+Slate's kernel stays Ubuntu's -- `build.sh` keeps fetching
 `apt-get source linux=<version>`. What this file tracks is XanMod's LTS
-*series*, so the patches Raye carries on top can follow it without anyone
+*series*, so the patches Slate carries on top can follow it without anyone
 watching, and so the day XanMod adds a patch the chain stops instead of
 shipping a kernel nobody read.
 
@@ -53,11 +53,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 MANIFESTE = os.path.join(HERE, "xanmod", "manifest.txt")
 
-DEPOT = os.environ.get("RAYE_XANMOD_GIT", "https://gitlab.com/xanmod/linux.git")
+DEPOT = os.environ.get("SLATE_XANMOD_GIT", "https://gitlab.com/xanmod/linux.git")
 # XanMod has no branch called "lts": the LTS line is whichever upstream
 # longterm release they carry, and their Debian package names it. Read from
 # the EPYC host on 2026-11-06: linux-xanmod-lts-x64v3 = 6.18.60-xanmod1.
-LIGNE_LTS = os.environ.get("RAYE_XANMOD_LTS_LINE", "6.18")
+LIGNE_LTS = os.environ.get("SLATE_XANMOD_LTS_LINE", "6.18")
 
 VERDICTS = frozenset({"applique", "deja-en-amont", "conflit"})
 
@@ -211,7 +211,7 @@ def derniere_etiquette_lts(ligne: str = LIGNE_LTS, depot: str = DEPOT) -> str:
     if not trouvees:
         raise SystemExit(
             f"aucune etiquette {ligne}.*-xanmod* dans {depot}. La ligne LTS"
-            " a peut-etre change: RAYE_XANMOD_LTS_LINE la fixe.")
+            " a peut-etre change: SLATE_XANMOD_LTS_LINE la fixe.")
     return max(trouvees)[2]
 
 
@@ -298,7 +298,7 @@ def essayer_serie(rustines: list[str], arbre: str) -> list[tuple[str, int]]:
 
 def main(argv: list[str] | None = None) -> int:
     a = argparse.ArgumentParser(
-        description="Track XanMod's LTS series for Raye's Ubuntu-based kernel.")
+        description="Track XanMod's LTS series for Slate's Ubuntu-based kernel.")
     a.add_argument("--have", action="store_true",
                    help="exit 0 when the manifest is usable, else say what to run")
     a.add_argument("commande", nargs="?",
@@ -308,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
     a.add_argument("--tree", help="an unpatched Ubuntu kernel source")
     a.add_argument("--cache", default=os.path.join(
         os.environ.get("XDG_CACHE_HOME") or
-        os.path.join(os.environ.get("HOME", "/var/tmp"), ".cache"), "raye"))
+        os.path.join(os.environ.get("HOME", "/var/tmp"), ".cache"), "slate"))
     o = a.parse_args(argv)
 
     # One line on failure, like fetch-sources.sh --have: the launcher

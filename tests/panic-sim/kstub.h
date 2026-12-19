@@ -5,8 +5,8 @@
  * of this one (run.sh makes them), except font.h, linux_logo.h and
  * drm_draw_internal.h, which come from the kernel tree as they are.
  */
-#ifndef RAYE_PANIC_SIM_KSTUB_H
-#define RAYE_PANIC_SIM_KSTUB_H
+#ifndef SLATE_PANIC_SIM_KSTUB_H
+#define SLATE_PANIC_SIM_KSTUB_H
 
 #include <stdbool.h>
 #include <stddef.h>

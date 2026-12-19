@@ -1,32 +1,32 @@
 #!/bin/sh
-# Builds linux-image-<version>-raye: Ubuntu's kernel, same version and
-# same configuration, with the Raye crash screen and the BORE scheduler,
-# built with Clang and LLD (ThinLTO). Signed with the Raye MOK key so it
+# Builds linux-image-<version>-slate: Ubuntu's kernel, same version and
+# same configuration, with the Slate crash screen and the BORE scheduler,
+# built with Clang and LLD (ThinLTO). Signed with the Slate MOK key so it
 # boots with Secure Boot once that key is enrolled.
 #
 # Runs as root in a resolute system (a chroot is fine) with deb-src:
 #
-#   KEYS=/var/lib/raye-release ./build.sh 7.0.0-48.48
+#   KEYS=/var/lib/slate-release ./build.sh 7.0.0-48.48
 #
 # KEYS holds two key pairs (never in this repository):
-#   raye-mok.key/.pem    signs the modules, built into the kernel
-#   raye-boot.key/.pem   signs the kernel image; this is the one enrolled
+#   slate-mok.key/.pem    signs the modules, built into the kernel
+#   slate-boot.key/.pem   signs the kernel image; this is the one enrolled
 #                        in MokManager. It must not carry the module-only
 #                        key usage (1.3.6.1.4.1.2312.16.1.2): shim refuses
 #                        such a key for kernels.
 #
 # For test builds, never for the release:
 #   EXTRA_PATCHES="a.patch b.patch"  applied after patches/*.patch
-#   EXTRA_CONFIG="x.config"          config fragments merged after raye.config
+#   EXTRA_CONFIG="x.config"          config fragments merged after slate.config
 #   FLAVOUR=name                     version suffix, linux-image-<v>-<name>
-#                                    (default raye; lower case and digits)
+#                                    (default slate; lower case and digits)
 # Paths in the two lists are separated by spaces.
 #
-# REV is the Raye build of a given Ubuntu version, the N in +rayeN. Raise
+# REV is the Slate build of a given Ubuntu version, the N in +slateN. Raise
 # it when the kernel changes on the same Ubuntu version, or apt sees
 # nothing new to install. 1 was the GCC build without BORE, 3 the first
-# with the AMD RGBA8888 fix (raye-base's raye-amd-cursor knows that number),
-# 4 the V1 kernel: CachyOS and XanMod patches, new Raye keys, EAC v2 checks,
+# with the AMD RGBA8888 fix (slate-base's slate-amd-cursor knows that number),
+# 4 the V1 kernel: CachyOS and XanMod patches, new Slate keys, EAC v2 checks,
 # 5 localized crash screens, 6 Ubuntu 48.48 and the CVE-2026-139281 fix.
 #
 # Output: ./out/*.deb
@@ -44,11 +44,11 @@ version=${1:?"usage: build.sh <ubuntu kernel version, e.g. 7.0.0-43.43>"}
 keys=${KEYS:-}
 jobs=${JOBS:-$(nproc)}
 work=${WORK:-$here/work}
-flavour=${FLAVOUR:-raye}
+flavour=${FLAVOUR:-slate}
 rev=${REV:-6}
 out=$here/out
 abi=${version%.*}                 # 7.0.0-42
-# uname -r is <upstream>-<Ubuntu ABI>r<REV>-<flavour>, 7.0.15-44r4-raye:
+# uname -r is <upstream>-<Ubuntu ABI>r<REV>-<flavour>, 7.0.15-44r4-slate:
 # every build is a package of its own name, so an upgrade installs NEXT
 # to the kernel that runs instead of over it, and apt keeps the previous
 # one to fall back to. With one name for every build, the kernel that
@@ -57,7 +57,7 @@ abi=${version%.*}                 # 7.0.0-42
 localversion=-${abi##*-}r$rev-$flavour
 crash_langs='en fr es de pt it'
 # where the picture goes in the source tree; Kconfig paths are relative to it
-logo_file=drivers/video/logo/logo_raye_crash_mono.pbm
+logo_file=drivers/video/logo/logo_slate_crash_mono.pbm
 
 say() { printf '\033[1;35m==>\033[0m %s\n' "$*"; }
 die() { echo "build.sh: $*" >&2; exit 1; }
@@ -74,9 +74,9 @@ case $rev in
     *[!0-9]*|'') die "REV: a number" ;;
 esac
 if [ -z "$upstream" ] || [ "${PREPARE_ONLY:-0}" != 1 ]; then
-    [ -n "$keys" ] && [ -r "$keys/raye-mok.key" ] && [ -r "$keys/raye-mok.pem" ] &&
-        [ -r "$keys/raye-boot.key" ] && [ -r "$keys/raye-boot.pem" ] ||
-        die "KEYS must point to the raye-mok and raye-boot key pairs"
+    [ -n "$keys" ] && [ -r "$keys/slate-mok.key" ] && [ -r "$keys/slate-mok.pem" ] &&
+        [ -r "$keys/slate-boot.key" ] && [ -r "$keys/slate-boot.pem" ] ||
+        die "KEYS must point to the slate-mok and slate-boot key pairs"
     keys=$(cd "$keys" && pwd)
 fi
 
@@ -95,15 +95,15 @@ extra_config=$(files "${EXTRA_CONFIG:-}")
 # Map the English large picture to the standard mono logo slot.
 crash_pictures() {
     for lang in $crash_langs; do
-        asset=$here/assets/raye-crash
-        large=drivers/video/logo/logo_raye_${lang}_mono.pbm
+        asset=$here/assets/slate-crash
+        large=drivers/video/logo/logo_slate_${lang}_mono.pbm
         if [ "$lang" = en ]; then
             large=$logo_file
         else
             asset=$asset-$lang
         fi
         "$1" "$asset.pbm" "$large"
-        "$1" "$asset-small.pbm" "drivers/video/logo/logo_raye_${lang}_small_mono.pbm"
+        "$1" "$asset-small.pbm" "drivers/video/logo/logo_slate_${lang}_small_mono.pbm"
     done
 }
 
@@ -134,13 +134,13 @@ src=linux-${abi%-*}
 # part of what the tree records, or a newer build quietly reuses an old source
 want=$( { echo "linux $version"; printf '%s\n' "$patches" | while read -r p; do sha256sum "$p"; done; } )
 if [ -n "$upstream" ] && [ -d "$src" ] &&
-    { [ -f "$src/.raye-patching" ] || [ "$(cat "$src/.raye-patches" 2>/dev/null)" != "$want" ]; }; then
+    { [ -f "$src/.slate-patching" ] || [ "$(cat "$src/.slate-patches" 2>/dev/null)" != "$want" ]; }; then
     die "use a fresh WORK directory for another source or patch series"
 fi
-if [ -d "$src" ] && [ -f "$src/.raye-patching" ]; then
+if [ -d "$src" ] && [ -f "$src/.slate-patching" ]; then
     say "Unpacking the source again: a patch run stopped half way"
     rm -rf "$src"
-elif [ -d "$src" ] && [ "$(cat "$src/.raye-patches" 2>/dev/null)" != "$want" ]; then
+elif [ -d "$src" ] && [ "$(cat "$src/.slate-patches" 2>/dev/null)" != "$want" ]; then
     say "Unpacking the source again: it is another version, or another set of patches"
     rm -rf "$src"
 fi
@@ -154,8 +154,8 @@ fi
 [ -d "$src" ] || die "no $src after apt-get source"
 cd "$src"
 
-if [ ! -f .raye-patches ]; then
-    say "Applying the Raye patches"
+if [ ! -f .slate-patches ]; then
+    say "Applying the Slate patches"
     # --fuzz=0: a hunk goes where its context says, or not at all. Without it
     # patch puts the code about the right place and exits 0 without a word; a
     # fuzzy hunk is how a change lands twice, or in the wrong function, and
@@ -167,7 +167,7 @@ if [ ! -f .raye-patches ]; then
     # work around. Either way the build stops and names the patch.
     # The marker is what makes the next run unpack the source again instead of
     # patching a tree that already holds the first half of the series.
-    : > .raye-patching
+    : > .slate-patching
     IFS='
 '
     set -f
@@ -178,8 +178,8 @@ if [ ! -f .raye-patches ]; then
     done
     set +f
     unset IFS
-    printf '%s\n' "$want" > .raye-patches
-    rm -f .raye-patching
+    printf '%s\n' "$want" > .slate-patches
+    rm -f .slate-patching
 fi
 
 # a known hole left open means a patch dropped out of the series
@@ -204,34 +204,34 @@ if [ -z "$upstream" ]; then
     llvm=LLVM=-$clang
 fi
 
-say "Configuration: Ubuntu generic + Raye"
-fragment=$here/config/raye.config
-signing_config=certs/raye-signing.pem
+say "Configuration: Ubuntu generic + Slate"
+fragment=$here/config/slate.config
+signing_config=certs/slate-signing.pem
 if [ -n "$upstream" ]; then
     cp "$base_config" .config
     # BORE is on the Ubuntu series only. The upstream candidate uses EEVDF.
-    sed '/^CONFIG_SCHED_BORE=/d; /^CONFIG_MIN_BASE_SLICE_NS=/d' "$fragment" > .raye-config
-    fragment=.raye-config
-    cert=$here/keys/raye-mok.pem
+    sed '/^CONFIG_SCHED_BORE=/d; /^CONFIG_MIN_BASE_SLICE_NS=/d' "$fragment" > .slate-config
+    fragment=.slate-config
+    cert=$here/keys/slate-mok.pem
     if [ "${PREPARE_ONLY:-0}" != 1 ]; then
-        cert=$keys/raye-mok.pem
-        export RAYE_MODULE_SIGNING_KEY=$keys/raye-mok.key
+        cert=$keys/slate-mok.pem
+        export SLATE_MODULE_SIGNING_KEY=$keys/slate-mok.key
     fi
-    cp "$cert" certs/raye-mok.pem
-    signing_config=certs/raye-mok.pem
+    cp "$cert" certs/slate-mok.pem
+    signing_config=certs/slate-mok.pem
 else
     apt-get download -q "linux-modules-$abi-generic"
     dpkg-deb --fsys-tarfile linux-modules-"$abi"-generic_*.deb |
         tar -xO "./boot/config-$abi-generic" > .config
     rm -f linux-modules-"$abi"-generic_*.deb
-    cp "$keys/raye-mok.pem" certs/raye-mok.pem
-    cat "$keys/raye-mok.key" "$keys/raye-mok.pem" > certs/raye-signing.pem
-    chmod 600 certs/raye-signing.pem
+    cp "$keys/slate-mok.pem" certs/slate-mok.pem
+    cat "$keys/slate-mok.key" "$keys/slate-mok.pem" > certs/slate-signing.pem
+    chmod 600 certs/slate-signing.pem
 fi
 # shellcheck disable=SC2086
 scripts/kconfig/merge_config.sh -m .config "$fragment" $extra_config
 scripts/config --set-str MODULE_SIG_KEY "$signing_config" \
-               --set-str SYSTEM_TRUSTED_KEYS certs/raye-mok.pem \
+               --set-str SYSTEM_TRUSTED_KEYS certs/slate-mok.pem \
                --set-str SYSTEM_REVOCATION_KEYS "" \
                --set-str LOGO_LINUX_MONO_FILE "$logo_file"
 make -s "$llvm" olddefconfig
@@ -258,7 +258,7 @@ grep -qxF "CONFIG_LOGO_LINUX_MONO_FILE=\"$logo_file\"" .config ||
 "$here/tools/eac-v2-check" .config || die "the configuration does not meet EAC Linux v2"
 # old PCs: the plain x86-64 baseline, a Core 2 Duo included (no -march)
 if [ "${cpu_target:-generic}" = v3 ]; then
-    grep -qx 'CONFIG_RAYE_X86_64_V3=y' .config || die "the v3 target did not take"
+    grep -qx 'CONFIG_SLATE_X86_64_V3=y' .config || die "the v3 target did not take"
 else
     "$here/tools/x86-64-baseline-check" .config || die "the configuration needs a newer processor than x86-64 level 1"
 fi
@@ -302,7 +302,7 @@ for deb in linux-image-*-"$flavour"_*.deb; do
     if [ -z "$upstream" ]; then
         find pkg/lib/modules -name '*.ko' | while read -r m; do
             tail -c 28 "$m" | grep -q 'Module signature appended' ||
-                "$tree/scripts/sign-file" "$hash" "$tree/certs/raye-signing.pem" \
+                "$tree/scripts/sign-file" "$hash" "$tree/certs/slate-signing.pem" \
                     "$tree/certs/signing_key.x509" "$m"
         done
     fi
@@ -319,27 +319,27 @@ for deb in linux-image-*-"$flavour"_*.deb; do
     # modules.dep still names the .ko files
     for m in pkg/lib/modules/*; do depmod -b pkg "${m##*/}"; done
     for k in pkg/boot/vmlinuz-*; do
-        sbsign --key "$keys/raye-boot.key" --cert "$keys/raye-boot.pem" --output "$k.signed" "$k"
+        sbsign --key "$keys/slate-boot.key" --cert "$keys/slate-boot.pem" --output "$k.signed" "$k"
         mv "$k.signed" "$k"
         # the signature shim will check, with the certificate it will check it against
-        sbverify --cert "$keys/raye-boot.pem" "$k" >/dev/null 2>&1 ||
-            die "$k does not verify with raye-boot.pem"
+        sbverify --cert "$keys/slate-boot.pem" "$k" >/dev/null 2>&1 ||
+            die "$k does not verify with slate-boot.pem"
     done
     # what changed above (signatures, compression) must show in the package
     (cd pkg && find . -path ./DEBIAN -prune -o -type f -printf '%P\0' |
         sort -z | xargs -0 md5sum) > pkg/DEBIAN/md5sums
     size=$(du -sk --exclude=DEBIAN pkg | cut -f1)
     sed -i "s/^Installed-Size: .*/Installed-Size: $size/" pkg/DEBIAN/control
-    # what raye-system depends on next to Ubuntu's kernel
-    # (linux-generic-hwe-26.04 | raye-kernel-image): Ubuntu's kernel can
-    # go once a Raye kernel is installed, raye-system stays
-    if [ -n "$upstream" ] && [ "${TUNING:-raye}" != raye ]; then
+    # what slate-system depends on next to Ubuntu's kernel
+    # (linux-generic-hwe-26.04 | slate-kernel-image): Ubuntu's kernel can
+    # go once a Slate kernel is installed, slate-system stays
+    if [ -n "$upstream" ] && [ "${TUNING:-slate}" != slate ]; then
         # measurement builds stay out of the kernel dependency alternative
         :
     elif grep -q '^Provides:' pkg/DEBIAN/control; then
-        sed -i 's/^Provides: .*/&, raye-kernel-image/' pkg/DEBIAN/control
+        sed -i 's/^Provides: .*/&, slate-kernel-image/' pkg/DEBIAN/control
     else
-        sed -i '/^Package: /a Provides: raye-kernel-image' pkg/DEBIAN/control
+        sed -i '/^Package: /a Provides: slate-kernel-image' pkg/DEBIAN/control
     fi
     if [ -n "$upstream" ]; then
         dpkg-deb --root-owner-group -b pkg "$out/$deb" >/dev/null

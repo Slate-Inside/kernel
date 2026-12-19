@@ -30,7 +30,7 @@ UNITS = REPO / "data"
 
 BOUGE = "==> MOVED: was '6.18.59-xanmod1 7.0.0-42.42', now '6.18.60-xanmod1 7.0.0-43.43'"
 CALME = "==> unchanged since the last run (6.18.60-xanmod1 7.0.0-43.43): there is nothing to do"
-MANQUE = "these preconditions are not met:\n  - KEYS: /var/lib/raye-release/raye-mok.key is missing"
+MANQUE = "these preconditions are not met:\n  - KEYS: /var/lib/slate-release/slate-mok.key is missing"
 
 
 def stub(tmp_path, sortie, rc=0, nom="chaine.sh"):
@@ -55,9 +55,9 @@ def stub(tmp_path, sortie, rc=0, nom="chaine.sh"):
 def run(tmp_path, chaine, **env_extra):
     annonce = tmp_path / "xanmod" / "annonce.txt"
     env = dict(os.environ)
-    env["RAYE_XANMOD_CHAIN"] = str(chaine)
-    env["RAYE_XANMOD_ANNONCE"] = str(annonce)
-    env.pop("RAYE_NOTIFY", None)
+    env["SLATE_XANMOD_CHAIN"] = str(chaine)
+    env["SLATE_XANMOD_ANNONCE"] = str(annonce)
+    env.pop("SLATE_NOTIFY", None)
     env.update({k: str(v) for k, v in env_extra.items()})
     done = subprocess.run(["sh", str(TRIGGER)], capture_output=True, text=True,
                           env=env, timeout=30)
@@ -103,7 +103,7 @@ def test_des_prealables_non_remplis_sont_aussi_une_nouvelle(tmp_path):
     done, annonce = run(tmp_path, chaine)
     assert done.returncode == 0, done.stderr
     assert annonce.exists(), "unmet preconditions produced no announcement at all"
-    assert "raye-mok.key" in annonce.read_text()
+    assert "slate-mok.key" in annonce.read_text()
 
 
 # ------------------------------------------------- and silence stays silent
@@ -159,7 +159,7 @@ def test_un_notifieur_sans_chemin_absolu_est_refuse(tmp_path):
     found -- and the notifier's own failure would be the silence this file
     exists to remove."""
     chaine, _ = stub(tmp_path, BOUGE)
-    done, _ = run(tmp_path, chaine, RAYE_NOTIFY="lab-notify-admin")
+    done, _ = run(tmp_path, chaine, SLATE_NOTIFY="lab-notify-admin")
     assert done.returncode != 0, "a bare notifier name was accepted"
     assert "absolute" in done.stderr
 
@@ -170,7 +170,7 @@ def test_le_notifieur_recoit_l_annonce_sur_son_entree(tmp_path):
     notif = tmp_path / "notifieur.sh"
     notif.write_text(f'#!/bin/sh\nprintf "sujet=%s\\n" "$1" > {recu}\ncat >> {recu}\n')
     notif.chmod(0o755)
-    done, _ = run(tmp_path, chaine, RAYE_NOTIFY=str(notif))
+    done, _ = run(tmp_path, chaine, SLATE_NOTIFY=str(notif))
     assert done.returncode == 0, done.stderr
     texte = recu.read_text()
     assert "sujet=" in texte and "XanMod" in texte
@@ -185,15 +185,15 @@ def test_un_notifieur_en_panne_ne_passe_pas_inapercu(tmp_path):
     notif = tmp_path / "casse.sh"
     notif.write_text("#!/bin/sh\nexit 3\n")
     notif.chmod(0o755)
-    done, annonce = run(tmp_path, chaine, RAYE_NOTIFY=str(notif))
+    done, annonce = run(tmp_path, chaine, SLATE_NOTIFY=str(notif))
     assert done.returncode != 0, "a notifier that failed was swallowed"
     assert annonce.exists(), "the news should survive a broken notifier"
 
 
 # ------------------------------------------------------------ the units
 def test_les_deux_unites_existent_et_systemd_ne_s_en_plaint_pas():
-    service = UNITS / "raye-xanmod-check.service"
-    timer = UNITS / "raye-xanmod-check.timer"
+    service = UNITS / "slate-xanmod-check.service"
+    timer = UNITS / "slate-xanmod-check.timer"
     for u in (service, timer):
         assert u.is_file(), f"{u} is missing: nothing would ever wake the chain"
     import shutil
@@ -204,7 +204,7 @@ def test_les_deux_unites_existent_et_systemd_ne_s_en_plaint_pas():
     # Not the return code: systemd-analyze exits 0 even on a unit it
     # could not parse ("Failed to parse ..., ignoring"). The output is the
     # verdict. Measured 2026-11-06.
-    bruit = [l for l in done.stderr.splitlines() if "raye-xanmod-check" in l]
+    bruit = [l for l in done.stderr.splitlines() if "slate-xanmod-check" in l]
     deployment_only = [l for l in bruit if "not executable" in l or "No such file or directory" in l]
     syntax_errors = [l for l in bruit if l not in deployment_only]
     assert not syntax_errors, "systemd objects to the units:\n" + "\n".join(syntax_errors)
@@ -213,7 +213,7 @@ def test_les_deux_unites_existent_et_systemd_ne_s_en_plaint_pas():
 def test_le_minuteur_rattrape_une_journee_manquee():
     """Without Persistent=true, a machine that was off on the day the timer
     was due simply never looks -- and a laptop is off most of the time."""
-    texte = (UNITS / "raye-xanmod-check.timer").read_text()
+    texte = (UNITS / "slate-xanmod-check.timer").read_text()
     assert "Persistent=true" in texte
     assert "OnCalendar" in texte
 
@@ -221,7 +221,7 @@ def test_le_minuteur_rattrape_une_journee_manquee():
 def test_le_service_ne_nomme_jamais_apply():
     """🚨 Read as a string, deliberately. A unit that grew an `apply` would
     build and sign a kernel nobody reviewed, on a timer."""
-    texte = (UNITS / "raye-xanmod-check.service").read_text()
+    texte = (UNITS / "slate-xanmod-check.service").read_text()
     exec_lines = [l for l in texte.splitlines() if l.startswith("Exec")]
     assert exec_lines, "the service has no ExecStart at all"
     for l in exec_lines:

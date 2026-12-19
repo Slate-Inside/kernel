@@ -63,6 +63,6 @@ def test_build_runs_the_check_on_every_build():
     with open(BUILD, encoding="utf-8") as f:
         lines = f.read().splitlines()
     call = next(i for i, l in enumerate(lines) if l.startswith('"$here/tools/cve-check" .'))
-    block = next(i for i, l in enumerate(lines) if l.startswith("if [ ! -f .raye-patches ]"))
+    block = next(i for i, l in enumerate(lines) if l.startswith("if [ ! -f .slate-patches ]"))
     end = next(i for i in range(block, len(lines)) if lines[i] == "fi")
     assert call > end

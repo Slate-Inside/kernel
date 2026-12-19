@@ -13,7 +13,7 @@ import pytest
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(HERE)
 BUILD = os.path.join(REPO, "build.sh")
-CONFIG = os.path.join(REPO, "config", "raye.config")
+CONFIG = os.path.join(REPO, "config", "slate.config")
 BORE = os.path.join(REPO, "patches", "0005-sched-add-the-BORE-scheduler.patch")
 
 with open(BUILD, encoding="utf-8") as f:

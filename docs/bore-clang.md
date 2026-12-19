@@ -1,6 +1,6 @@
 # BORE and Clang (V1)
 
-From V1 the Raye kernel is still Ubuntu's 7.0 kernel with Ubuntu's
+From V1 the Slate kernel is still Ubuntu's 7.0 kernel with Ubuntu's
 configuration, with two changes aimed at games and at how the desktop
 feels under load:
 
@@ -40,7 +40,7 @@ away, so both run on the same kernel).
 `build.sh` reads which `clang-<n>` the `.dsc` of Ubuntu's source
 builds with (21 for 7.0.0-43.43; Ubuntu already uses it for the Rust
 bindings), installs `lld-<n>` and `llvm-<n>` next to it, and passes
-`LLVM=-<n>` to every make. `config/raye.config` asks for
+`LLVM=-<n>` to every make. `config/slate.config` asks for
 `CC_IS_CLANG`, `LD_IS_LLD` and `LTO_CLANG_THIN`, so a make that lost
 `LLVM=` stops at the configuration check, and after the build
 `include/generated/compile.h` (what `/proc/version` prints) must name
@@ -72,7 +72,7 @@ What changes against Ubuntu's GCC configuration, read from the merged
   (they are signed for and built against Ubuntu's own), so Settings
   refuses the switch on NVIDIA computers. DKMS NVIDIA would build with
   Clang once the three packages above are there, and would then need the
-  Raye MOK key to sign it.
+  Slate MOK key to sign it.
 
 ## Not done
 

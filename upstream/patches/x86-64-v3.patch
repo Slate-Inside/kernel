@@ -7,8 +7,8 @@ Leave the 32-bit boot code and the generic kernel compiler target unchanged.
  
  	  If unsure, say N.
  
-+config RAYE_X86_64_V3
-+	bool "Raye x86-64-v3 target"
++config SLATE_X86_64_V3
++	bool "Slate x86-64-v3 target"
 +	depends on X86_64 && !X86_NATIVE_CPU && !RUST
 +	depends on $(cc-option,-march=x86-64-v3)
 +	help
@@ -24,7 +24,7 @@ Leave the 32-bit boot code and the generic kernel compiler target unchanged.
  
          # generate_rust_target.rs handles Rust APX gating.
          KBUILD_RUSTFLAGS += -Ctarget-cpu=native
-+else ifdef CONFIG_RAYE_X86_64_V3
++else ifdef CONFIG_SLATE_X86_64_V3
 +        KBUILD_CFLAGS += -march=x86-64-v3 -mtune=generic
  else
          KBUILD_CFLAGS += -march=x86-64 -mtune=generic

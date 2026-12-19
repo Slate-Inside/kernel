@@ -27,7 +27,7 @@ def lancer(*args, **env):
     e = dict(os.environ)
     # no network and no XanMod clone in any of these: the chain must reach
     # its verdict on the preconditions before it ever goes out.
-    e["RAYE_CHAIN_OFFLINE"] = "1"
+    e["SLATE_CHAIN_OFFLINE"] = "1"
     e.update(env)
     return subprocess.run(["sh", CHAINE, *args], capture_output=True,
                           text=True, cwd=REPO, env=e)
@@ -45,7 +45,7 @@ def test_check_est_le_defaut_et_ne_construit_rien():
 
 
 def test_sans_les_cles_apply_refuse_en_les_nommant():
-    """The modules are signed with the Raye key; without it the build ends
+    """The modules are signed with the Slate key; without it the build ends
     with a kernel whose modules Secure Boot refuses -- dm-crypt first, so an
     encrypted disk never opens. Refuse before, not after."""
     p = lancer("apply", KEYS="/nonexistent-keys")
@@ -58,7 +58,7 @@ def test_sans_la_place_disque_apply_refuse_avec_le_chiffre():
     """A kernel build wants tens of gigabytes. Starting one on a disk that
     cannot hold it fills the disk shared with everything else, and the
     failure arrives in the middle of a link, looking like a compiler bug."""
-    p = lancer("apply", RAYE_CHAIN_MIN_GO="999999")
+    p = lancer("apply", SLATE_CHAIN_MIN_GO="999999")
     assert p.returncode != 0
     sortie = p.stdout + p.stderr
     assert "999999" in sortie or "disk" in sortie.lower()
@@ -69,14 +69,14 @@ def test_une_serie_non_revue_fait_refuser_apply():
     """The central guard, reached through the chain rather than the module:
     a manifest the tracker cannot read means no recorded verdicts, so no
     build."""
-    p = lancer("apply", RAYE_XANMOD_MANIFEST="/nonexistent-manifest")
+    p = lancer("apply", SLATE_XANMOD_MANIFEST="/nonexistent-manifest")
     assert p.returncode != 0
     assert "nothing was built" in (p.stdout + p.stderr).lower()
 
 
 def test_la_chaine_ne_publie_jamais():
     """🚨 Signing and publishing a release are the owner's, with the owner's
-    key in /var/lib/raye-release/gnupg. A chain that could publish by itself is
+    key in /var/lib/slate-release/gnupg. A chain that could publish by itself is
     not a convenience, it is a release nobody approved. So the words that
     would do it must not be in the script at all."""
     with open(CHAINE, encoding="utf-8") as f:
@@ -86,7 +86,7 @@ def test_la_chaine_ne_publie_jamais():
     code = "\n".join(l for l in script.splitlines()
                      if l.strip() and not l.lstrip().startswith("#"))
     for interdit in ("gpg ", "--sign", "reprepro", "dput", "git push",
-                     "raye-keys/gnupg"):
+                     "slate-keys/gnupg"):
         assert interdit not in code, (
             f"{interdit!r} is in the executable part of the chain: publishing"
             " and release signing stay the owner's")

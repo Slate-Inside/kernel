@@ -7,7 +7,7 @@ what stops the collapse where everything that is being used is swapped
 out at once.
 
 The one change of this batch that adds a feature rather than a default,
-and the one worth the most on the old machines Raye is meant to run on.
+and the one worth the most on the old machines Slate is meant to run on.
 Also the largest, around 290 lines across mm/vmscan.c and mm/Kconfig,
 so the one that costs the most to carry to the next Ubuntu kernel.
 It does not wait to be turned on: CONFIG_ANON_MIN_RATIO defaults to 15,

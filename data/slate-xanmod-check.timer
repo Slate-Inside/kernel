@@ -1,6 +1,6 @@
 [Unit]
 Description=Look for a new XanMod LTS series every day
-Documentation=https://github.com/Raye-Linux/kernel
+Documentation=https://github.com/Slate-Inside/kernel
 
 [Timer]
 OnCalendar=daily

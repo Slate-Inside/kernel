@@ -9,4 +9,4 @@ Public certificates only (RSA 4096, valid 2026-12-19 to 2036-12-19). The private
 
 Check a file: `openssl x509 -inform DER -in slate-boot.der -noout -fingerprint -sha256`
 
-Also published at https://dl.slateos.invalid/keys/
+Also published at https://dl.slateinside.com/keys/

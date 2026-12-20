@@ -89,7 +89,7 @@ Version: $nvver+slate$rev
 Architecture: amd64
 Section: kernel
 Priority: optional
-Maintainer: SlateOS <contact@slateos.invalid>
+Maintainer: SlateOS <contact@slateinside.com>
 Depends: linux-image-$rel, nvidia-kernel-common-$major (>= $upstream)
 Provides: nvidia-dkms-$branch (= $nvver), nvidia-prebuilt-kernel
 Description: NVIDIA $upstream kernel modules for the Slate kernel $rel

@@ -134,7 +134,7 @@ Version: $sver+slate$rev
 Architecture: amd64
 Section: kernel
 Priority: optional
-Maintainer: SlateOS <contact@slateos.invalid>
+Maintainer: SlateOS <contact@slateinside.com>
 Depends: linux-image-$rel
 Provides: $spkg (= $sver)
 Conflicts: $spkg

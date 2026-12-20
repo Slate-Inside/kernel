@@ -58,5 +58,5 @@ GPL-2.0, like Linux (`LICENSE`).
 
 ## Links
 
-- Website: https://slateos.invalid
-- Discord: https://www.slateos.invalid/discord (questions, bug reports, news)
+- Website: https://slateinside.com
+- Discord: https://www.slateinside.com/discord (questions, bug reports, news)

@@ -53,7 +53,7 @@ meta() {
         echo "Architecture: amd64"
         echo "Section: kernel"
         echo "Priority: optional"
-        echo "Maintainer: SlateOS <contact@slateos.invalid>"
+        echo "Maintainer: SlateOS <contact@slateinside.com>"
         echo "Depends: $d"
         [ -n "$extra" ] && printf '%s\n' "$extra"
         echo "Description: $desc"
